@@ -296,6 +296,22 @@ body:has(#winner:not([hidden])) #fx{z-index:59;background:radial-gradient(circle
 .panel #tpz:empty{display:none}
 .t75{grid-template-rows:minmax(0,1.35fr) repeat(15,minmax(0,1fr))}.t75 i{min-height:0}
 .panel:has(.tvp){gap:.7em}.panel:has(.tvp) .t75{gap:.28em .5em}.panel:has(.tvp) .t75 i{font-size:1.62em}.panel:has(.tvp) .t75 .h{font-size:2.5em}
+/* ---------- โมชันกราฟิก ---------- */
+.cap3{position:absolute;left:50%;bottom:7vh;transform:translateX(-50%);display:flex;align-items:center;gap:.35em;white-space:nowrap;font-size:clamp(34px,10vw,54px);z-index:4;pointer-events:none;background:linear-gradient(#ffffff40,#fff0 50%),var(--c);border:.09em solid var(--gold);border-radius:9em;padding:.12em .7em .12em .16em;box-shadow:0 .16em 0 #0006,0 .35em .6em #0009;animation:capin .55s cubic-bezier(.2,1.5,.4,1)}
+.cap3 i{font-style:normal;font-weight:700;width:1.35em;height:1.35em;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--c);line-height:1}
+.cap3 b{font-weight:600;line-height:1.35;text-shadow:0 .05em 0 #0006}.cap3 span{display:inline-block;margin-right:.28em;animation:wordin .5s calc(.18s + var(--k)*.32s) backwards cubic-bezier(.2,1.8,.4,1)}.cap3 span:last-child{margin-right:0}
+#tv .cap3{left:30.5%;bottom:1.1em;font-size:3.9em}
+@keyframes capin{from{transform:translateX(-50%) scaleX(.1);opacity:0}}@keyframes wordin{from{transform:translateY(.8em) scale(.2) rotate(-14deg);opacity:0}}
+.ring3{position:absolute;left:50%;top:50%;width:44vmin;height:44vmin;margin:-22vmin;border-radius:50%;border:1.1vmin solid #ffe08a;pointer-events:none;opacity:0;animation:ring3 1.1s .1s cubic-bezier(.1,.7,.3,1)}.ring3.r2{animation-delay:.32s;border-color:#fff}#tv .ring3{left:30.5%}
+@keyframes ring3{from{transform:scale(.2);opacity:1}to{transform:scale(2.5);opacity:0}}
+body::after{content:"";position:fixed;inset:0;z-index:32;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,transparent 38%,#4a0512e0 105%)}
+body.tense::after{animation:tense .56s infinite ease-in-out}@keyframes tense{0%,100%{opacity:.25}22%{opacity:.95}44%{opacity:.45}60%{opacity:.8}}
+.fb{position:fixed;left:0;top:0;z-index:55;pointer-events:none}.fb .ball{display:grid}
+.tw{position:absolute;text-decoration:none;color:#fff6cf;font-size:1.7em;line-height:1;text-shadow:0 0 .5em #ffd34d;animation:tw 3.6s infinite ease-in-out;right:-.4em;top:-.35em}.tw.w2{right:auto;left:-.55em;top:1.5em;font-size:1.1em;animation-delay:1.2s}.tw.w3{right:4.5em;top:2.2em;font-size:1.2em;animation-delay:2.3s}
+@keyframes tw{0%,60%,100%{transform:scale(0) rotate(0)}30%{transform:scale(1) rotate(90deg)}}
+.tvv{font-size:max(14px,1.35em)!important;background:#0a1540;border-radius:14px;padding:.5em 1em;max-width:36em;text-align:center}.tvv .sm{margin-left:.5em}
+@media(orientation:portrait){#tv .cap3{left:50%;bottom:calc(54vh + 1em)}#tv .ring3{left:50%;top:24%}}
+@media(prefers-reduced-motion:reduce){body.tense::after,.ring3,.tw{animation:none}.tw{display:none}}
 </style>
 </head>
 <body>
@@ -769,7 +785,7 @@ const Snd = {
   },
   tick(sp) { const c = this.ctx; if (!c || !this.on) return; const n = c.currentTime; if (n - (this.lt || 0) < .042) return; this.lt = n; this.tone(sp < 1 ? 1500 : 1050, n, .045, { w: 'square', v: sp < 1 ? .16 : .07 }); },
   // กลองรัวเร่งขึ้นเรื่อย ๆ จนวงล้อหยุด
-  spin(dur) { const c = this.ctx; if (!c || !this.on) return; const t0 = c.currentTime, D = dur / 1000; let x = 0, i = 0; while (x < D - .1) { const p = x / D; this.noise(t0 + x, .07, { ty: 'bandpass', f: 1900, v: .05 + p * .22 }); if (i % 4 === 0) this.tone(110 + p * 40, t0 + x, .2, { w: 'sine', v: .3, to: 45 }); if (p > .35 && i % 2 === 0) this.tone(this.hz([57, 60, 64, 67, 69, 72, 76, 79][Math.min(7, Math.floor((p - .35) * 12))] + (i % 4 ? 12 : 0)), t0 + x, .13, { w: 'sawtooth', v: .05 }); x += .19 - .13 * p; i++; } this.tone(160, t0 + D * .45, D * .55, { w: 'sawtooth', v: .045, to: 900 }); },
+  spin(dur) { const c = this.ctx; if (!c || !this.on) return; const t0 = c.currentTime, D = dur / 1000; let x = 0, i = 0; while (x < D - .45) { const p = x / D; this.noise(t0 + x, .07, { ty: 'bandpass', f: 1900, v: .05 + p * .22 }); if (i % 4 === 0) this.tone(110 + p * 40, t0 + x, .2, { w: 'sine', v: .3, to: 45 }); if (p > .35 && i % 2 === 0) this.tone(this.hz([57, 60, 64, 67, 69, 72, 76, 79][Math.min(7, Math.floor((p - .35) * 12))] + (i % 4 ? 12 : 0)), t0 + x, .13, { w: 'sawtooth', v: .05 }); x += .19 - .13 * p; i++; } for (let h = D * .58; h < D - .3; h += .62 - .24 * (h / D)) this.heart(t0 + h, .55); this.tone(160, t0 + D * .45, D * .55 - .4, { w: 'sawtooth', v: .045, to: 900 }); },
   hit() { const c = this.ctx; if (!c || !this.on) return; const t = c.currentTime; this.noise(t, 1.5, { f: 4200, v: .32 }); this.tone(90, t, .5, { w: 'sine', v: .6, to: 35 }); [72, 76, 79, 84].forEach((n, i) => { this.tone(this.hz(n), t + i * .05, 1.1, { v: .15 }); this.tone(this.hz(n + 12), t + i * .05, .8, { w: 'sine', v: .07 }); }); },
   mark() { const c = this.ctx; if (!c) return; const t = c.currentTime; [76, 83, 88].forEach((n, i) => this.tone(this.hz(n), t + i * .06, .28, { v: .16 })); },
   bad() { const c = this.ctx; if (!c) return; this.tone(190, c.currentTime, .22, { w: 'square', v: .1, to: 110 }); },
@@ -782,7 +798,32 @@ const Snd = {
   horn() { const c = this.ctx; if (!c) return; [[0, .13], [.18, .13], [.36, .7]].forEach(([d, l]) => [350, 440, 523].forEach(f => this.tone(f, c.currentTime + d, l, { w: 'sawtooth', v: .1 }))); },
   laugh() { const c = this.ctx; if (!c) return; for (let i = 0; i < 7; i++) this.tone(520 - i * 28, c.currentTime + i * .14, .12, { w: 'square', v: .08, to: 340 - i * 18 }); },
   win() { const c = this.ctx; if (!c || !this.on) return; const t = c.currentTime; [[67, 0], [72, .16], [76, .32], [79, .48], [76, .72], [79, .88], [84, 1.05]].forEach(([n, d], i) => [0, 4, 7].forEach(x => this.tone(this.hz(n + (i > 5 ? x : x ? -x : 0)), t + d, i > 5 ? 2 : .32, { w: 'sawtooth', v: .07 }))); this.noise(t + 1.05, 2, { f: 4000, v: .3 }); this.tone(90, t + 1.05, .6, { w: 'sine', v: .6, to: 35 }); setTimeout(() => this.clap(), 900); },
-  say(n) { try { const u = new SpeechSynthesisUtterance(`${{ B: 'บี', I: 'ไอ', N: 'เอ็น', G: 'จี', O: 'โอ' }[LET(n)]} ${n}`); u.lang = 'th-TH'; u.rate = .92; u.volume = this.vol; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+// หัวใจเต้นช่วงลุ้น
+  heart(t, v) { this.tone(72, t, .16, { w: 'sine', v, to: 38 }); this.tone(62, t + .17, .2, { w: 'sine', v: v * .75, to: 34 }); },
+  duck(ms) { if (!this.ctx) return; clearTimeout(this.dk); this.master.gain.setTargetAtTime(this.on ? this.vol * .38 : 0, this.ctx.currentTime, .04); this.dk = setTimeout(() => this.level(), ms); }
+};
+
+/* ===================== ผู้ประกาศภาษาไทย ===================== */
+const THN = ['ศูนย์', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'];
+const thaiNum = n => { const t = Math.floor(n / 10), u = n % 10; return (t ? (t === 1 ? '' : t === 2 ? 'ยี่' : THN[t]) + 'สิบ' : '') + (u ? (t && u === 1 ? 'เอ็ด' : THN[u]) : ''); };
+const thaiLet = n => ({ B: 'บี', I: 'ไอ', N: 'เอ็น', G: 'จี', O: 'โอ' }[LET(n)]);
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+const Say = {
+  v: null, id: 0,
+  init() { const S = window.speechSynthesis; if (!S) return; const f = () => { const th = S.getVoices().filter(v => /^th/i.test(v.lang)); // เลือกเฉพาะเสียงไทย ถ้ามีหลายเสียงเลือกแบบธรรมชาติก่อน
+      this.v = th.sort((a, b) => /natural|premwadee|achara/i.test(b.name) - /natural|premwadee|achara/i.test(a.name))[0] || null; TV.voiceUI(); }; f(); if (S.addEventListener) S.addEventListener('voiceschanged', f); else S.onvoiceschanged = f; [400, 1500, 4000].forEach(t => setTimeout(f, t)); },
+  ok() { return !!this.v; },
+  // เครื่องไหนเป็นคนพูด: จอทีวี หรือมือถือแอดมินถ้าเปิดไว้
+  mine() { return this.v && Snd.on && G && G.settings.voice && (role === 'tv' || (role === 'admin' && store.get('speak'))); },
+  now(text, o = {}) { if (!this.v || !Snd.on) return; try { const S = speechSynthesis, u = new SpeechSynthesisUtterance(text); u.voice = this.v; u.lang = this.v.lang; u.rate = o.rate || 1; u.pitch = o.pitch || 1.08; u.volume = Math.min(1, Snd.vol + .3); if (!o.queue) S.cancel(); Snd.duck(500 + text.length * 95 / u.rate); S.speak(u); } catch (e) {} },
+  line(text, o) { if (this.mine()) this.now(text, o); },
+  spin(dur, near) { // บทพากย์ช่วงวงล้อหมุน
+    const id = ++this.id, at = (ms, f) => ms > 0 && setTimeout(() => id === this.id && f(), ms);
+    if (dur > 4500) this.line(near ? pickOne([`ตอนนี้มีคนลุ้นอีกช่องเดียว ${near} คน`, 'ใครเหลือช่องเดียว จับมือถือไว้ให้แน่น', 'ตัวนี้อาจมีคนบิงโก']) : pickOne(['วงล้อหมุนแล้ว มาลุ้นกัน', 'เลขต่อไป จะเป็นของใคร', 'เตรียมตัวให้ดี มาแล้ว', 'หมุนไป ลุ้นไปด้วยกัน']), { rate: 1.08, pitch: 1.15 });
+    at(dur - 1750, () => this.line('เลขที่ออก คือ', { rate: .88, pitch: 1.18 }));
+  },
+  number(n) { const id = ++this.id, w = `${thaiLet(n)}, ${thaiNum(n)}`; setTimeout(() => id === this.id && this.line(w + '!', { rate: .95, pitch: 1.2 }), 260); setTimeout(() => id === this.id && this.line(w, { rate: .78, pitch: 1.05 }), 2300); },
+  winner(w) { const id = ++this.id; setTimeout(() => id === this.id && this.line(`บิงโก! ขอแสดงความยินดีกับ คุณ${w.name} ผู้ชนะหนึ่งเดียวของรอบนี้`, { rate: .95, pitch: 1.2 }), 1500); }
 };
 
 /* ===================== พลุ คอนเฟตติ ===================== */
@@ -864,7 +905,7 @@ function take(s, t0) {
   if (role === 'tv' && s.fx && s.fx.i !== lastFx) { if (!firstState) playFx(s.fx.n); lastFx = s.fx.i; }
   if (role === 'tv' && s.rx) s.rx.forEach(r => { if (!seenRx.has(r[0])) { seenRx.add(r[0]); if (!firstState) fly(r[1], r[2]); } });
   const newRound = G && s.round !== G.round;
-  if (newRound) { epoch++; spinning = false; Snd.spinning = false; pend = null; seenSeq = 0; Fx.stop(); Snd.force = Snd.party = null; $('#winner').hidden = true; endSpin(); stage && stage.rest(); }
+  if (newRound) { epoch++; Say.id++; spinning = false; Snd.spinning = false; pend = null; seenSeq = 0; Fx.stop(); Snd.force = Snd.party = null; $('#winner').hidden = true; endSpin(); stage && stage.rest(); }
   if (s.called.length && s.seq > seenSeq) {
     const late = firstState && now() >= s.revealAt; seenSeq = s.seq;
     if (!late && !spinning) { pend = s; if (!G || newRound) commit({ ...s, called: s.called.slice(0, -1), winner: null }); firstState = false; return doSpin(s); }
@@ -876,14 +917,14 @@ async function doSpin(s) {
   spinning = true; const ep = epoch, n = s.called[s.called.length - 1], dur = Math.max(1600, Math.min(s.revealAt - now(), 16000));
   if (role === 'player' && !P.card) { await wait(dur); }
   else {
-    Snd.spinning = true; startSpin(n, dur); if (role === 'tv') Snd.spin(dur);
+    Snd.spinning = true; startSpin(n, dur); if (role === 'tv') Snd.spin(dur); Say.spin(dur, G && G.near); const tn = setTimeout(() => ep === epoch && document.body.classList.add('tense'), dur * .55);
     const st = s.settings.style; if (stage) await stage.spinTo(n, dur, st && st !== 'mix' ? st : ['classic', 'tease', 'reverse'][s.seq % 3]); else await wait(dur);
-    if (ep !== epoch) return;
+    clearTimeout(tn); document.body.classList.remove('tense'); if (ep !== epoch) return;
     if (role !== 'admin') Snd.hit(); navigator.vibrate && navigator.vibrate([80, 60, 160]);
-    if (role === 'tv' && s.settings.voice) setTimeout(() => Snd.say(n), 350);
+    Say.number(n); caption(n);
     if (role === 'tv') Fx.confetti(70); commit({ ...(pend || s), winner: null }, true);
     await wait(role === 'player' ? 1900 : 3000); if (ep !== epoch) return;
-    endSpin(); stage && stage.rest();
+    endSpin(); stage && stage.rest(); flyBall(n);
   }
   if (ep !== epoch) return;
   spinning = false; Snd.spinning = false; const p = pend; pend = null;
@@ -893,7 +934,7 @@ async function doSpin(s) {
 // นับถอยหลังตอนแอดมินกดเริ่มเล่น
 async function countdown() {
   const ep = epoch, e = $('#count'); e.hidden = false;
-  for (const x of ['3', '2', '1', 'เริ่ม!']) { if (ep !== epoch) break; e.innerHTML = `<b class="logo">${x}</b>`; if (role !== 'admin') { if (x.length > 1) Snd.hit(); else Snd.near(); } navigator.vibrate && navigator.vibrate(60); await wait(800); }
+  for (const x of ['3', '2', '1', 'เริ่ม!']) { if (ep !== epoch) break; e.innerHTML = `<b class="logo">${x}</b>`; Say.line({ 3: 'สาม', 2: 'สอง', 1: 'หนึ่ง' }[x] || 'เริ่มเกม!', { rate: 1.05, pitch: 1.2 }); if (role !== 'admin') { if (x.length > 1) Snd.hit(); else Snd.near(); } navigator.vibrate && navigator.vibrate(60); await wait(800); }
   e.hidden = true; return ep === epoch;
 }
 function treeView() { // ต้นคริสต์มาสแขวนชื่อ แสดงเฉพาะช่วงรอเริ่มเกม
@@ -922,10 +963,22 @@ function startSpin(n, dur) {
   if (role === 'player') { document.body.classList.add('spin'); $('#spinUI').hidden = false; stage && stage.mount(document.body); }
   stage && stage.play(true);
 }
-function endSpin() { document.body.classList.remove('spin'); $('#spinUI').hidden = true; }
+// คำอ่านเลขเด้งขึ้นทีละคำ พร้อมวงคลื่นแสง
+function caption(n) {
+  $$('.cap3,.ring3').forEach(e => e.remove()); if (role === 'admin') return; const box = role === 'tv' ? $('#tv') : $('#spinUI'); if (!box) return;
+  box.insertAdjacentHTML('beforeend', `<div class="ring3"></div><div class="ring3 r2"></div><div class="cap3 c${LET(n)}"><i>${LET(n)}</i><b>${[thaiLet(n), thaiNum(n)].map((w, k) => `<span style="--k:${k}">${w}</span>`).join('')}</b></div>`);
+}
+// ลูกบอลลอยจากกลางจอไปลงช่องของมัน
+function flyBall(n) {
+  const to = role === 'tv' ? $(`.t75 [data-n="${n}"]`) : role === 'player' ? $('#nb') : null; if (!to || !to.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const r = to.getBoundingClientRect(); if (!r.width) return; const x0 = innerWidth * (role === 'tv' && innerWidth > innerHeight ? .31 : .5), y0 = innerHeight * .5, x1 = r.x + r.width / 2, y1 = r.y + r.height / 2, z = Math.min(innerWidth, innerHeight) * .26;
+  const d = document.createElement('div'); d.className = 'fb'; d.style.fontSize = z + 'px'; d.innerHTML = ballHTML(n); document.body.append(d); const k = Math.max(.12, Math.min(r.height, r.width) / z);
+  d.animate([{ transform: `translate(${x0}px,${y0}px) translate(-50%,-50%) scale(1)` }, { transform: `translate(${(x0 + x1) / 2}px,${Math.min(y0, y1) - innerHeight * .12}px) translate(-50%,-50%) rotate(200deg) scale(${(1 + k) / 2})`, offset: .5 }, { transform: `translate(${x1}px,${y1}px) translate(-50%,-50%) rotate(360deg) scale(${k})` }], { duration: 750, easing: 'cubic-bezier(.45,.05,.4,1)' }).onfinish = () => { d.remove(); Fx.burst(x1, y1, 16); if (role === 'tv') Snd.mark(); };
+}
+function endSpin() { document.body.classList.remove('tense'); $$('.cap3,.ring3').forEach(e => e.remove()); document.body.classList.remove('spin'); $('#spinUI').hidden = true; }
 function celebrate(w, mine) {
   const el = $('#winner'); const gt = G && G.settings.greet || ''; let gi = 0; el.innerHTML = `${gt ? `<div class="hny" aria-label="${esc(gt)}">${gt.split(' ').map(w => `<span>${[...w].map(ch => `<i style="--i:${gi++}">${esc(ch)}</i>`).join('')}</span>`).join(' ')}</div>` : ''}<h2>${mine ? 'ยินดีด้วย คุณคือผู้ชนะ!' : 'ขอแสดงความยินดีกับผู้ชนะ'}</h2><div class="mrow"><div class="medal">${esc(w.avatar || '🏆')}</div>${G && G.prize && G.settings.showprize ? prizePic(G.prize) : ''}</div><div class="logo who">${esc(w.name)}</div>${G && G.prize && G.settings.showprize ? `<div class="wp">รับ ${esc(prizeText(G.prize))}</div>` : ''}<p>บิงโกใน ${w.count || G.called.length} ตัวเลข${mine ? '<br>กรุณาติดต่อรับรางวัล' : ''}</p>`; loadPics(el);
-  el.hidden = false; Fx.party(mine ? 25000 : 60000); if (role !== 'admin') { Snd.force = 'newyear'; Snd.party = role === 'player' || Snd.wantMusic; Snd.pos = null; } Snd.spinning = true; Snd.win(); setTimeout(() => Snd.spinning = spinning, 5000); if (mine && navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 1000]);
+  if (!mine || role === 'tv') Say.winner(w); el.hidden = false; Fx.party(mine ? 25000 : 60000); if (role !== 'admin') { Snd.force = 'newyear'; Snd.party = role === 'player' || Snd.wantMusic; Snd.pos = null; } Snd.spinning = true; Snd.win(); setTimeout(() => Snd.spinning = spinning, 5000); if (mine && navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 1000]);
 }
 function playFx(n) { if (n === 'confetti') { Fx.confetti(260); Snd.near(); } else if (n === 'firework') { Fx.party(6000); Snd.hit(); } else Snd[n] && Snd[n](); }
 function fly(e, name) { if ($$('.fly').length > 14) return; const d = document.createElement('div'); d.className = 'fly'; d.innerHTML = `${esc(e)}<small>${esc(name)}</small>`; d.style.left = 4 + Math.random() * 50 + 'vw'; d.style.bottom = '-4vh'; document.body.append(d); setTimeout(() => d.remove(), 4200); }
@@ -1095,7 +1148,7 @@ const A = {
       <div class="box"><h3>เพลงและวงล้อ</h3><div class="set"><div class="seg" data-seg="theme">${[['xmas', 'คริสต์มาส'], ['party', 'ปาร์ตี้ปีใหม่'], ['thrill', 'ลุ้นระทึก']].map(x => `<button data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
         <div class="seg" data-seg="spin">${[[5, 'หมุนสั้น 5 วิ'], [8, 'กลาง 8 วิ'], [12, 'ลุ้นนาน 12 วิ']].map(x => `<button data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
         <div class="seg" data-seg="style">${[['mix', 'สลับทุกแบบ'], ['classic', 'หมุนยาว'], ['tease', 'หลอกหยุด'], ['reverse', 'ย้อนก่อน']].map(x => `<button data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
-        <label>ความดัง<input type="range" min="0" max="100" step="5" data-k="vol"></label>${sw('music', 'เพลงบนจอทีวี', 'หยุดเองตอนวงล้อหมุน')}${sw('voice', 'เสียงอ่านเลข', 'อ่านเลขเป็นภาษาไทย')}</div></div>
+        <label>ความดัง<input type="range" min="0" max="100" step="5" data-k="vol"></label>${sw('music', 'เพลงบนจอทีวี', 'หยุดเองตอนวงล้อหมุน')}${sw('voice', 'เสียงประกาศภาษาไทย', 'พากย์ตอนวงล้อหมุน อ่านเลข และประกาศผู้ชนะ')}<label><span>ประกาศเลขจากมือถือนี้<small>ใช้เมื่อคอมที่ต่อทีวีไม่มีเสียงไทย</small></span><input type="checkbox" class="sw" id="spk"></label></div></div>
       <div class="box"><h3>กติกาและชื่องาน</h3><div class="set"><label>ชื่อบนจอ<input class="field" maxlength="40" data-k="title"></label><label>ข้อความฉลองผู้ชนะ<input class="field" maxlength="40" data-k="greet"></label>${sw('hint', 'ช่วยบอกช่องที่ออกแล้ว', 'ช่องจะเรืองแสงบนการ์ดผู้เล่น')}${sw('autoplay', 'ปุ่มเล่นอัตโนมัติ', 'ให้ผู้เล่นเลือกให้ระบบกดเลขแทนได้')}${sw('late', 'ให้คนใหม่เข้ากลางรอบ', 'ปิดไว้ คนมาทีหลังจะรอเล่นรอบหน้า')}</div></div>
       <div class="box"><h3>ผู้เล่นรอบนี้<small class="muted">แตะชื่อเพื่อนำออก</small></h3><div class="plist" id="pl"></div></div>
       <div class="box"><h3>ผู้ชนะที่ผ่านมา</h3><div class="hist" id="hi"></div></div>
@@ -1105,6 +1158,7 @@ const A = {
     $('#draw').onclick = () => this.draw(); $('#new').onclick = () => this.fresh();
     $('#otv').onclick = () => { if (DEMO) go('tv'); else window.open(location.href.split('#')[0] + '#tv', '_blank'); };
     $('#out').onclick = () => { this.auto = false; this.t = null; store.set('adm', null); this.login(); };
+    $('#spk').checked = !!store.get('speak') && Say.ok(); $('#spk').onchange = e => { const on = e.target.checked; if (on && !Say.ok()) { e.target.checked = false; toast('มือถือเครื่องนี้ไม่มีเสียงภาษาไทย', 4000); return; } store.set('speak', on); Snd.unlock(); if (on) { Say.now('บี, สิบสอง! มือถือนี้พร้อมประกาศเลขแล้ว', { pitch: 1.2 }); toast('มือถือนี้จะประกาศเลขเป็นภาษาไทย'); } };
     $('#pad').onclick = () => this.prizeForm();
     $('#pzs').onclick = async e => { const b = e.target.closest('button'); if (!b) return; const p = (G.prizes || []).find(x => x.id === b.dataset.id); if (b.dataset.do === 'auto') { const r = await this.cmd('puse', { id: '' }); if (r.ok) toast('กลับไปเลือกตามจำนวนคนแล้ว'); return; } if (!p) return;
       if (b.dataset.do === 'use') { const r = await this.cmd('puse', { id: p.id }); if (r.ok) toast('ใช้รางวัลนี้ในรอบนี้แล้ว'); } else if (b.dataset.do === 'edit') this.prizeForm(p); else if (await ask('ลบรางวัลนี้?', prizeText(p), 'ลบรางวัล')) { const r = await this.cmd('pdel', { id: p.id }); if (r.ok) toast('ลบแล้ว'); } };
@@ -1166,7 +1220,7 @@ const A = {
       $('#pzs').innerHTML = (s.forced && !s.winner ? '<button class="btn3 navy sm" data-do="auto">กลับไปเลือกตามจำนวนคน</button>' : '') + [...s.prizes].sort((a, b) => a.round - b.round || a.min - b.min).map(p => `<div class="pzr ${p.id === cur ? 'cur' : ''}">${prizePic(p)}<div class="pd"><b>${esc(prizeText(p))}</b><span>${p.round ? 'รอบที่ ' + p.round : 'ทุกรอบ'}, ${p.min ? 'ตั้งแต่ ' + p.min + ' คน' : 'กี่คนก็ได้'}</span><div>${p.id === cur ? '<em>กำลังใช้</em>' : s.winner ? '' : `<button data-do="use" data-id="${esc(p.id)}">ใช้รอบนี้</button>`}<button data-do="edit" data-id="${esc(p.id)}">แก้ไข</button><button data-do="del" data-id="${esc(p.id)}">ลบ</button></div></div></div>`).join(''); loadPics($('#pzs')); } }
     if (s.code && s.code + !!window.qrcode !== this.qk) { this.qk = s.code + !!window.qrcode; $('#acode').textContent = s.code; $('#aqr').innerHTML = qrSVG(joinURL(s.code)); }
     const pk = JSON.stringify([s.players, s.nearList]); if (s.players && pk !== this.pk) { this.pk = pk; const nr = new Set((s.nearList || []).map(x => x[0])); $('#pl').innerHTML = s.players.length ? [...s.players].sort((a, b) => nr.has(b[0]) - nr.has(a[0])).map(p => `<button class="${nr.has(p[0]) ? 'nr' : ''}" data-p="${esc(p[0])}">${esc(p[1])} ${esc(p[0])}</button>`).join('') : '<p class="muted">ยังไม่มีผู้เล่น ให้ทุกคนสแกน QR บนจอทีวี</p>'; }
-    const w = s.winner ? s.round + s.winner.name : ''; if (w && w !== this.hk) { toast(`🏆 ${s.winner.name} บิงโกแล้ว`, 5000); Fx.confetti(); Snd.unlock(); this.hist(); } this.hk = w;
+    const w = s.winner ? s.round + s.winner.name : ''; if (w && w !== this.hk) { toast(`🏆 ${s.winner.name} บิงโกแล้ว`, 5000); Fx.confetti(); Snd.unlock(); Say.winner(s.winner); this.hist(); } this.hk = w;
   }
 };
 
@@ -1174,15 +1228,16 @@ const A = {
 const TV = {
   open() {
     this.k = this.wk = this.ck = null; this.started = this.started || false;
-    $('#app').innerHTML = `<div id="tv"><div class="ttl"><div class="logo" id="tt"></div><p id="tr"></p></div><div id="tpz"></div><div class="st" id="ts"></div><div class="tvb"><button class="btn3 navy" id="fs" aria-label="เต็มจอ">⛶</button><button class="btn3 navy" id="tm" aria-label="เปิดปิดเสียง">${Snd.on ? '🔊' : '🔇'}</button></div><div class="recent" id="tl"></div><div class="panel"><div class="heads"><div><b id="tc">0</b><span>ผู้เล่น<br>รอบนี้</span></div><div class="hot"><b id="tn">0</b><span>ใกล้<br>บิงโก</span></div></div><div id="tb" style="flex:1;display:flex;flex-direction:column;min-height:0"></div></div>
-    ${this.started ? '' : `<form id="tvGate">${token() || DEMO ? '' : '<input class="field" id="tpin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="รหัสแอดมิน" placeholder="รหัสแอดมิน">'}<button class="btn3 gold">เปิดจอทีวีเต็มจอพร้อมเสียง</button><p>ต่อคอมพิวเตอร์เข้ากับทีวี แล้วกดปุ่มนี้หนึ่งครั้ง</p></form>`}</div>`;
+    $('#app').innerHTML = `<div id="tv"><div class="ttl"><div class="logo" id="tt"></div><u class="tw">✦</u><u class="tw w2">✦</u><u class="tw w3">✦</u><p id="tr"></p></div><div id="tpz"></div><div class="st" id="ts"></div><div class="tvb"><button class="btn3 navy" id="fs" aria-label="เต็มจอ">⛶</button><button class="btn3 navy" id="tm" aria-label="เปิดปิดเสียง">${Snd.on ? '🔊' : '🔇'}</button></div><div class="recent" id="tl"></div><div class="panel"><div class="heads"><div><b id="tc">0</b><span>ผู้เล่น<br>รอบนี้</span></div><div class="hot"><b id="tn">0</b><span>ใกล้<br>บิงโก</span></div></div><div id="tb" style="flex:1;display:flex;flex-direction:column;min-height:0"></div></div>
+    ${this.started ? '' : `<form id="tvGate">${token() || DEMO ? '' : '<input class="field" id="tpin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="รหัสแอดมิน" placeholder="รหัสแอดมิน">'}<button class="btn3 gold">เปิดจอทีวีเต็มจอพร้อมเสียง</button><p>ต่อคอมพิวเตอร์เข้ากับทีวี แล้วกดปุ่มนี้หนึ่งครั้ง</p><p class="tvv" id="tvv"></p></form>`}</div>`;
     if (stage) { stage.mount(document.body); this.fit(); stage.play(true); }
-    const g = $('#tvGate'); if (g) g.onsubmit = async e => { e.preventDefault(); Snd.unlock(); this.full(); const i = $('#tpin'); if (i) { const r = await safe('login', { pin: i.value.trim() }); if (!r.ok) { toast(r.message, 5000); i.select(); return; } store.set('adm', r.t); poll(); } this.started = true; this.awake(); g.remove(); };
+    this.voiceUI(); const g = $('#tvGate'); if (g) g.onsubmit = async e => { e.preventDefault(); Snd.unlock(); Say.now('ยินดีต้อนรับ', { pitch: 1.15 }); this.full(); const i = $('#tpin'); if (i) { const r = await safe('login', { pin: i.value.trim() }); if (!r.ok) { toast(r.message, 5000); i.select(); return; } store.set('adm', r.t); poll(); } this.started = true; this.awake(); g.remove(); };
     $('#fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : this.full();
     $('#tm').onclick = e => { Snd.unlock(); Snd.on = !Snd.on; Snd.level(); e.currentTarget.textContent = Snd.on ? '🔊' : '🔇'; };
     if (G) this.render();
   },
   lock() { store.set('adm', null); this.started = false; G = null; firstState = true; seenSeq = 0; this.open(); },
+  voiceUI() { const e = $('#tvv'); if (e) e.innerHTML = Say.ok() ? 'เสียงประกาศภาษาไทยพร้อมแล้ว <button type="button" class="btn3 navy sm" id="tvt">ลองฟังเสียง</button>' : 'เครื่องนี้ไม่มีเสียงภาษาไทย ให้เปิดลิงก์นี้ด้วย Microsoft Edge หรือเปิด "ประกาศเลขจากมือถือนี้" ในหน้าแอดมิน'; const b = $('#tvt'); if (b) b.onclick = () => { Snd.unlock(); Say.now('บี, สิบสอง! ยินดีต้อนรับสู่ บิงโกลุ้นรางวัล', { pitch: 1.2 }); }; },
   fit() { if (stage && role === 'tv') stage.shift = innerWidth > innerHeight ? .19 : 0; },
   full() { const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; try { const p = f && f.call(d); p && p.catch && p.catch(() => {}); } catch (e) {} },
   async awake() { try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (e) {} },
@@ -1202,7 +1257,7 @@ addEventListener('keydown', e => { if (role === 'tv' && (e.key === 'f' || e.key 
 
 /* ===================== เริ่มระบบ ===================== */
 function go(r) {
-  role = r; epoch++; spinning = false; Snd.spinning = false; Snd.wantMusic = false; Snd.vol = .7; Snd.level(); pend = null; Fx.stop(); Snd.force = Snd.party = null; $('#winner').hidden = true; document.body.classList.remove('spin'); $('#spinUI').hidden = true; $$('.fly').forEach(e => e.remove());
+  role = r; epoch++; Say.id++; try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} endSpin(); spinning = false; Snd.spinning = false; Snd.wantMusic = false; Snd.vol = .7; Snd.level(); pend = null; Fx.stop(); Snd.force = Snd.party = null; $('#winner').hidden = true; document.body.classList.remove('spin'); $('#spinUI').hidden = true; $$('.fly').forEach(e => e.remove());
   if (stage) { stage.mount(document.body); stage.rest(); } G = null; seenSeq = 0; firstState = true;
   document.title = r === 'admin' ? 'แอดมินบิงโก' : r === 'tv' ? 'จอทีวีบิงโก' : 'บิงโกลุ้นรางวัล';
   $$('#demo button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === r));
@@ -1215,7 +1270,7 @@ const qrSVG = u => { if (!window.qrcode || !/^https?:/.test(u)) return '<div sty
 const hashRole = () => ({ '#admin': 'admin', '#tv': 'tv' }[location.hash] || 'player');
 const load = (...u) => new Promise(res => { const next = () => { const s = u.shift(); if (!s) return res(false); const e = document.createElement('script'); e.src = s; e.onload = () => res(true); e.onerror = next; document.head.append(e); }; next(); });
 (async () => {
-  Fx.init();
+  Fx.init(); Say.init();
   if (DEMO) { document.body.classList.add('demo'); $('#demo').hidden = false; $$('#demo button').forEach(b => b.onclick = () => go(b.dataset.r)); Demo.start(); }
   const libs = Promise.all([load('https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js', 'https://unpkg.com/three@0.159.0/build/three.min.js'), load('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js', 'https://unpkg.com/qrcode-generator@1.4.4/qrcode.js')]);
   go(hashRole()); addEventListener('hashchange', () => go(hashRole()));
