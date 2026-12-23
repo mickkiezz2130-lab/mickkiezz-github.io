@@ -950,7 +950,7 @@ const Demo = {
   start() { const add = () => { const s = this.s; if (!s.started && s.players.filter(p => p.bot).length < this.names.length) { const free = this.names.filter(n => !s.players.some(p => p.bot && p.name === n.split(' ')[0])), [name, avatar] = free[0].split(' '); s.players.push({ id: 'bot' + name, name, avatar, card: this.deal(), bot: 1 }); } setTimeout(add, 700 + Math.random() * 1500); }; add();
     setInterval(() => { const s = this.s; if (!s.called.length || s.winner || Date.now() < s.revealAt + 7000) return; const w = s.players.find(p => p.bot && !this.miss(p.card, s.called)); if (w) this.win(w); else if (Math.random() < .5) s.rx.push([Math.random(), ['🎉', '👏', '😂', '😱', '🙏', '❤️'][Math.floor(Math.random() * 6)], s.players[0].name]); s.rx = s.rx.slice(-12); }, 1600); },
   win(p) { const s = this.s; s.winner = { id: p.id, name: p.name, avatar: p.avatar, count: s.called.length }; s.hist.unshift({ prize: prizeText(this.prize().cur), at: Date.now(), round: s.round, name: p.name, avatar: p.avatar, count: s.called.length, players: s.players.length }); },
-  pub(r) { const s = this.s, sp = s.settings.showprize || r === 'admin' || (r && role === 'admin'), near = s.winner || s.called.length < 3 ? [] : s.players.filter(p => this.miss(p.card, s.called) === 1); const o = { ok: true, now: Date.now(), round: s.round, started: !!(s.started || s.called.length), names: s.players.slice(-70).map(p => [p.name, p.avatar]), called: [...s.called], seq: s.seq, revealAt: s.revealAt, spinMs: s.spinMs, count: s.players.length, near: near.length, kv: s.kv, winner: s.winner && { ...s.winner }, settings: { ...s.settings }, prize: sp ? this.prize().cur : null, next: sp ? this.prize().next : null }; if (r) Object.assign(o, { prizes: s.prizes.map(p => ({ ...p })), forced: !!s.force, code: s.code, players: s.players.map(p => [p.name, p.avatar]), nearList: near.map(p => [p.name, p.avatar]), rx: [...s.rx], fx: s.fx }); return o; },
+  pub(r) { const s = this.s, sp = s.settings.showprize || r === 'admin' || (r && role === 'admin'), near = s.winner || s.called.length < 3 ? [] : s.players.filter(p => this.miss(p.card, s.called) === 1); const o = { ok: true, now: Date.now(), round: s.round, game: s.game || 0, started: !!(s.started || s.called.length), names: s.players.slice(-70).map(p => [p.name, p.avatar]), called: [...s.called], seq: s.seq, revealAt: s.revealAt, spinMs: s.spinMs, count: s.players.length, near: near.length, kv: s.kv, winner: s.winner && { ...s.winner }, settings: { ...s.settings }, prize: sp ? this.prize().cur : null, next: sp ? this.prize().next : null }; if (r) Object.assign(o, { prizes: s.prizes.map(p => ({ ...p })), forced: !!s.force, code: s.code, players: s.players.map(p => [p.name, p.avatar]), nearList: near.map(p => [p.name, p.avatar]), rx: [...s.rx], fx: s.fx }); return o; },
   api(q) {
     const s = this.s, me = s.players.find(p => p.id === q.id);
     switch (q.a) {
@@ -965,6 +965,7 @@ const Demo = {
       case 'puse': s.force = q.id; if (!q.id && s.started) { const t = s.started; s.started = 0; s.lock = this.prize().cur; s.started = t; } return { ok: true, state: this.pub(1) };
       case 'start': if (!s.started) { s.lock = this.prize().cur; s.started = 1; s.revealAt = Date.now() + 4200; } return { ok: true, state: this.pub(1) };
       case 'draw': { if (s.winner) return { ok: false, message: 'เกมจบแล้ว กดเริ่มเกมใหม่' }; if (Date.now() < s.revealAt) return { ok: false, busy: true, message: 'วงล้อกำลังหมุน' }; const l = Array.from({ length: 75 }, (_, i) => i + 1).filter(n => !s.called.includes(n)); if (!l.length) return { ok: false, message: 'เลขหมดแล้ว' }; s.called.push(l[Math.floor(Math.random() * l.length)]); s.seq++; s.spinMs = s.settings.spin * 1000; s.revealAt = Date.now() + 600 + s.spinMs; return { ok: true, state: this.pub(1) }; }
+      case 'zero': s.round = 0; s.game = Date.now(); s.hist = []; s.code = String(Math.floor(1e5 + Math.random() * 9e5)); // แล้วทำต่อเหมือนเริ่มรอบใหม่
       case 'new': Object.assign(s, { round: s.round + 1, started: 0, called: [], revealAt: 0, winner: null, rx: [], fx: null, players: [], ban: [], force: '', lock: null }); if (s.settings.rescan) s.code = String(Math.floor(1e5 + Math.random() * 9e5)); return { ok: true, state: this.pub(1) };
       case 'set': Object.assign(s.settings, q.s); return { ok: true, state: this.pub(1) };
       case 'code': s.code = String(Math.floor(1e5 + Math.random() * 9e5)); return { ok: true, state: this.pub(1) };
@@ -984,11 +985,12 @@ let pid = store.get('pid'); if (!pid) { pid = 'p' + (crypto.randomUUID ? crypto.
 function take(s, t0) {
   if (!s || !s.ok) return;
   if (s.now && t0) { const rtt = Date.now() - t0; if (rtt < bestRtt + 250) { bestRtt = Math.min(bestRtt, rtt); off = s.now - (t0 + rtt / 2); } }
-  if (G && (s.round < G.round || (s.round === G.round && s.seq < seenSeq))) return; // ข้อมูลเก่ามาถึงช้า
+  s.game = s.game || 0; // ชุดเกม เปลี่ยนเมื่อแอดมินเริ่มนับรอบที่ 1 ใหม่
+  if (G && (s.game < G.game || (s.game === G.game && (s.round < G.round || (s.round === G.round && s.seq < seenSeq))))) return; // ข้อมูลเก่ามาถึงช้า
   if (s.settings) { Snd.theme = s.settings.theme; if (role === 'tv') { Snd.vol = s.settings.vol / 100; Snd.wantMusic = s.settings.music; Snd.level(); } }
   if (role !== 'admin' && s.fx && s.fx.i !== lastFx) { if (!firstState) playFx(s.fx.n); lastFx = s.fx.i; }
   if (role === 'tv' && s.rx) s.rx.forEach(r => { if (!seenRx.has(r[0])) { seenRx.add(r[0]); if (!firstState) fly(r[1], r[2]); } });
-  const newRound = G && s.round !== G.round;
+  const newRound = G && (s.round !== G.round || s.game !== G.game);
   if (newRound) { epoch++; Say.id++; spinning = false; Snd.spinning = false; pend = null; seenSeq = 0; Fx.stop(); Snd.force = Snd.party = null; $('#winner').hidden = true; endSpin(); stage && stage.rest(); }
   if (s.called.length && s.seq > seenSeq) {
     const late = now() >= s.revealAt + (firstState ? 0 : 1800); seenSeq = s.seq; // กลับมาหลังเลขออกไปแล้ว ไม่ต้องดูวงล้อซ้ำ ไปที่การ์ดเลย
@@ -1188,7 +1190,7 @@ const P = {
     if (r.ok && r.card) { this.name = z.name; this.enter(r); toast('กลับเข้าเกมแล้ว การ์ดเดิมของคุณ'); } else if (!r.net && !r.retry) { store.set('ses', null); if (r.kicked) { this.note = r.message; $('#jc').textContent = r.message; } }
   },
   enter(r) { // รับการ์ดแล้วเข้าห้องรอหรือกระดาน
-    this.waiting = false; this.shown = r.name; this.av = r.avatar; this.card = r.card; this.round = r.round; this.claimed = !!r.won; this.nearOn = false; this.away = null; store.set('ses', { name: this.name, av: r.avatar });
+    this.waiting = false; this.shown = r.name; this.av = r.avatar; this.card = r.card; this.round = r.round; this.game = r.state.game || 0; this.claimed = !!r.won; this.nearOn = false; this.away = null; store.set('ses', { name: this.name, av: r.avatar });
     const m = store.get('marks'); this.marks = m && m.r === r.round && m.c === r.card.join() ? m.m : [12]; if (r.state.started) this.board(); else this.lobby(); take(r.state);
     if (r.won) celebrate({ name: r.name, avatar: r.avatar, count: r.state.winner.count }, true); else if (r.state.started && this.marks.length > 4) this.check();
   },
@@ -1227,8 +1229,8 @@ const P = {
     } else m.innerHTML = '';
   },
   render(old) {
-    const s = G; if (this.kv !== undefined && s.kv > this.kv && (this.card || this.waiting) && s.round === (old ? old.round : 0)) { this.kv = s.kv; this.recheck(); } this.kv = s.kv; if ($('#jc') && !this.note) $('#jc').textContent = s.count ? `ตอนนี้มีผู้เล่นรอแล้ว ${s.count} คน` : 'มาเป็นคนแรกของรอบนี้';
-    if ((this.card || this.waiting) && s.round !== (this.card ? this.round : old ? old.round : s.round)) { this.card = null; this.waiting = false; setTimeout(() => this.join(true), DEMO ? 100 : Math.random() * Math.min(20000, 300 + (old ? old.count : 0) * 60)); return; }
+    const s = G; if (this.kv !== undefined && s.kv > this.kv && (this.card || this.waiting) && old && s.round === old.round && s.game === old.game) { this.kv = s.kv; this.recheck(); } this.kv = s.kv; if ($('#jc') && !this.note) $('#jc').textContent = s.count ? `ตอนนี้มีผู้เล่นรอแล้ว ${s.count} คน` : 'มาเป็นคนแรกของรอบนี้';
+    if ((this.card || this.waiting) && (s.round !== (this.card ? this.round : old ? old.round : s.round) || s.game !== (this.card ? this.game : old ? old.game : s.game))) { this.card = null; this.waiting = false; setTimeout(() => this.join(true), DEMO ? 100 : Math.random() * Math.min(20000, 300 + (old ? old.count : 0) * 60)); return; }
     if ($('#lc')) { $('#lc').textContent = s.count; if (!this.waiting) putPrize('#lp', s); }
     if (this.card && !this.waiting && s.started && $('#lobby') && !this.cding) { // แอดมินกดเริ่มแล้ว
       if (s.called.length) this.board(); else { this.cding = true; countdown().then(ok => { this.cding = false; if (ok && this.card && role === 'player') { this.board(); this.render(); treeView(); } }); return; }
@@ -1280,10 +1282,11 @@ const A = {
       <div class="box"><h3>กติกาและชื่องาน</h3><div class="set"><label>ชื่อบนจอ<input class="field" maxlength="40" data-k="title"></label><label>ข้อความฉลองผู้ชนะ<input class="field" maxlength="40" data-k="greet"></label>${sw('hint', 'ช่วยบอกช่องที่ออกแล้ว', 'ช่องจะเรืองแสงบนการ์ดผู้เล่น')}${sw('autoplay', 'ปุ่มเล่นอัตโนมัติ', 'ให้ผู้เล่นเลือกให้ระบบกดเลขแทนได้')}${sw('late', 'ให้คนใหม่เข้ากลางรอบ', 'ปิดไว้ คนมาทีหลังจะรอเล่นรอบหน้า')}</div></div>
       <div class="box"><h3>ผู้เล่นรอบนี้<small class="muted">แตะชื่อเพื่อนำออก</small></h3><div class="plist" id="pl"></div></div>
       <div class="box"><h3>ผู้ชนะที่ผ่านมา</h3><div class="hist" id="hi"></div></div>
+      <div class="box"><h3>ก่อนเริ่มงานจริง</h3><p class="muted" style="margin:0 0 12px">ทดลองเล่นเสร็จแล้ว กดปุ่มนี้เพื่อกลับไปนับรอบที่ 1 ใหม่ รางวัลและการตั้งค่ายังอยู่</p><button class="btn3 navy" id="zero" style="width:100%">เริ่มนับรอบที่ 1 ใหม่</button></div>
       <button class="btn3 navy" id="out">ออกจากหน้าแอดมิน</button>
     </div></div></div>`;
     if (stage) { stage.shift = 0; stage.mount($('.screen')); stage.play(true); }
-    $('#draw').onclick = () => this.draw(); $('#new').onclick = () => this.fresh();
+    $('#draw').onclick = () => this.draw(); $('#new').onclick = () => this.fresh(); $('#zero').onclick = () => this.zero();
     $('#otv').onclick = () => { if (DEMO) go('tv'); else window.open(location.href.split('#')[0] + '#tv', '_blank'); };
     $('#out').onclick = () => { this.auto = false; this.t = null; store.set('adm', null); this.login(); };
     $('#spk').checked = !!store.get('speak') && Say.ok(); $('#spk').onchange = e => { const on = e.target.checked; if (on && !Say.ok()) { e.target.checked = false; toast('เครื่องนี้ไม่มีเสียงภาษาไทย', 4000); return; } store.set('speak', on); Snd.unlock(); if (on) { Say.now('บี, สิบสอง', { pitch: 1.2, k: 'n12' }); toast('มือถือนี้จะอ่านเลขเป็นภาษาไทย'); } };
@@ -1328,6 +1331,11 @@ const A = {
   },
   async draw() { if (G && !G.started) return this.start(); const b = $('#draw'); if (this.wait || spinning) return; Snd.unlock(); this.wait = true; b.disabled = true; b.textContent = 'กำลังส่งวงล้อ'; const r = await this.cmd('draw'); this.wait = false; if (!r.ok) this.next = now() + 4000; this.btn(); },
   async fresh() { if (G && G.called.length && !G.winner && !await ask('เริ่มเกมใหม่?', 'รอบนี้ยังไม่มีผู้ชนะ เลขที่ออกและการ์ดของทุกคนจะถูกล้าง', 'ล้างและเริ่มใหม่')) return; const b = $('#new'); b.disabled = true; b.textContent = 'กำลังล้างกระดาน'; const r = await this.cmd('new'); if ($('#new')) { b.disabled = false; b.textContent = 'เริ่มเกมใหม่'; } if (r.ok) toast('เริ่มรอบที่ ' + r.state.round + ' แล้ว'); },
+  async zero() {
+    if (!await ask('เริ่มนับรอบที่ 1 ใหม่?', 'เลขที่ออกและผู้เล่นรอบนี้จะถูกล้าง ทุกคนต้องสแกน QR ใหม่ รายชื่อผู้ชนะเดิมย้ายไปเก็บอีกชีท', 'เริ่มที่รอบ 1')) return;
+    this.auto = false; $('#auto').checked = false; const b = $('#zero'); b.disabled = true; b.textContent = 'กำลังเริ่มใหม่'; const r = await this.cmd('zero'); if ($('#zero')) { b.disabled = false; b.textContent = 'เริ่มนับรอบที่ 1 ใหม่'; }
+    if (r.ok) { toast('กลับมาเป็นรอบที่ 1 แล้ว', 4000); this.hist(); } else if (/ไม่รู้จัก/.test(r.message)) toast('ปุ่มนี้ต้องอัปเดต Code.gs เป็นไฟล์ล่าสุดก่อน', 6000);
+  },
   autoTick() {
     clearTimeout(this.at); const l = $('#an'); if (!l || role !== 'admin') { this.auto = false; return; }
     if (G && (G.winner || G.called.length >= 75)) { this.auto = false; $('#auto').checked = false; }
