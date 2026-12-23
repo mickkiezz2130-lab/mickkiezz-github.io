@@ -312,6 +312,8 @@ body.tense::after{animation:tense .56s infinite ease-in-out}@keyframes tense{0%,
 .tvv{font-size:max(14px,1.35em)!important;background:#0a1540;border-radius:14px;padding:.5em 1em;max-width:36em;text-align:center}.tvv .sm{margin-left:.5em}
 @media(orientation:portrait){#tv .cap3{left:50%;bottom:calc(54vh + 1em)}#tv .ring3{left:50%;top:24%}}
 @media(prefers-reduced-motion:reduce){body.tense::after,.ring3,.tw{animation:none}.tw{display:none}}
+.tvv .vb{display:flex;gap:12px;justify-content:center;margin-top:10px;flex-wrap:wrap}.tvv .sm{margin:0;text-decoration:none}
+.nov{position:absolute;z-index:3;right:calc(var(--pw) + 2.4em);top:calc(1.4em + 62px);background:#0a1540;color:#ffd97a;border-radius:99px;padding:7px 16px;font-size:max(13px,1.05em);text-decoration:none}
 </style>
 </head>
 <body>
@@ -339,6 +341,21 @@ const EASE = (() => { const t = [0]; let s = 0; for (let i = 1; i <= 1000; i++) 
 const table = v => { const t = [0]; let s = 0; for (let i = 1; i <= 1000; i++) { s += v(i / 1000); t.push(s); } return t.map(x => x / s); };
 const EASES = { classic: EASE, tease: table(p => p < .5 ? Math.min(p / .06, 1) * Math.pow(1 - p / .5, 1.5) + .035 : .035 * (1 - p) * 2 + .8 * Math.min((p - .5) / .07, 1) * Math.pow((1 - p) / .5, 2.3)), reverse: table(p => p < .2 ? -.16 * Math.sin(p / .2 * Math.PI) : Math.min((p - .2) / .07, 1) * Math.pow((1 - p) / .8, 2.3)) };
 const easeOf = (T, p) => { p = clamp(p) * 1000; const i = Math.min(999, Math.floor(p)); return T[i] + (T[i + 1] - T[i]) * (p - i); };
+// ช่วงลุ้นท้าย: คืบทีละเลข ชะลอติดหมุดเหมือนจะหยุด แล้วค่อย ๆ เลื่อนข้ามไป
+// แต่ละจุดคือ [เวลา 0-1, เหลืออีกกี่ช่อง, ความเร็ว] ขอบช่องอยู่ที่ -0.5 -1.5 -2.5 ...
+const CREEP = [
+  // ติดหมุดเลขก่อนหน้านาน ๆ นึกว่าหยุดแล้ว ค่อยไหลข้ามไปอีกหนึ่งเลข
+  [[0, -6, 21], [.1, -4.35, 12.5], [.21, -3.2, 7.8], [.33, -2.42, 4.6], [.43, -1.98, 3.6], [.52, -1.6, 2.4], [.6, -1.52, .4], [.67, -1.2, 5], [.75, -.72, 2.6], [.82, -.545, .7], [.9, -.515, .2], [.95, -.27, 5.2], [1, 0, 0]],
+  // คืบผ่านทีละเลขช้า ๆ เกือบหลุดไปเลขถัดไป แล้วไหลกลับมา
+  [[0, -6, 21], [.1, -4.35, 12.5], [.22, -3.15, 7.4], [.34, -2.5, 3.6], [.42, -2.3, 2.4], [.54, -1.55, 2.2], [.6, -1.48, 2], [.7, -.62, 3], [.76, -.52, 1.4], [.84, .12, 5], [.91, .42, 1.2], [.94, .445, 0], [1, 0, 0]]
+];
+function creepAt(K, u) { u = clamp(u); let i = 0; while (i < K.length - 2 && u > K[i + 1][0]) i++; const [t0, x0, v0] = K[i], [t1, x1, v1] = K[i + 1], h = t1 - t0, s = (u - t0) / h, s2 = s * s, s3 = s2 * s; return (2 * s3 - 3 * s2 + 1) * x0 + (s3 - 2 * s2 + s) * h * v0 + (3 * s2 - 2 * s3) * x1 + (s3 - s2) * h * v1; }
+// คืนฟังก์ชัน เวลา(ms) -> เหลืออีกกี่ช่องถึงเลขที่ออก
+function spinPath(dur, D, n, style) {
+  const T = EASES[style] || EASE, end = dur - 380; if (dur < 4200) return { at: ms => -D * (1 - easeOf(T, ms / end)), pc: .75 };
+  const Tc = Math.min(5600, Math.max(2700, dur * .47)), Tm = end - Tc, K = CREEP[n % 3 ? 0 : 1], M = D - 6, k = Math.min(.5, 21 / Tc * Tm / M);
+  return { at: ms => ms < Tm ? -D + M * (easeOf(T, ms / Tm) * (1 - k) + k * ms / Tm) : creepAt(K, (ms - Tm) / Tc), pc: Tm / dur, Tm };
+}
 const ease = p => { p = clamp(p) * 1000; const i = Math.min(999, Math.floor(p)); return EASE[i] + (EASE[i + 1] - EASE[i]) * (p - i); };
 
 function drawFace(size, called) {
@@ -381,7 +398,8 @@ class Stage3D {
     const r = this.r = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.08; r.setClearColor(0x0b1740);
     el.appendChild(r.domElement);
-    this.maxPR = Math.min(devicePixelRatio || 1, this.phone ? 2 : 1.75); this.pr = this.maxPR; this.minPR = Math.min(this.maxPR, this.phone ? 1.25 : .75);
+    r.domElement.addEventListener('webglcontextlost', e => e.preventDefault()); r.domElement.addEventListener('webglcontextrestored', () => this.kick());
+    this.maxPR = Math.min(devicePixelRatio || 1, this.phone ? 2 : 1.75); this.pr = this.maxPR; this.minPR = Math.min(this.maxPR, this.phone ? 1.25 : .5);
     this.scene = new T.Scene(); this.cam = new T.PerspectiveCamera(36, 1, .1, 120);
     this.phi = 0; this.shift = 0; this.mode = 'idle'; this.active = false; this.t0 = performance.now(); this.ft = 16; this.frames = 0;
     this.build(); this.size(); new ResizeObserver(() => this.size()).observe(el);
@@ -488,7 +506,7 @@ class Stage3D {
   tex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
   setCalled(list) {
     const key = list.join(); if (key === this.ck) return; this.ck = key;
-    const c = drawFace(this.phone ? 1536 : 2560, list);
+    const c = drawFace(this.phone ? 1536 : 2048, list);
     if (this.faceMat.map) { this.faceMat.map.image = c; this.faceMat.map.needsUpdate = true; } else {
       this.faceMat.map = this.tex(c);
       // ภาพเบลอตอนหมุนเร็ว ให้ดูเหมือนวงล้อจริง
@@ -498,16 +516,16 @@ class Stage3D {
     }
     this.kick();
   }
-  size() { const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return; this.w = w; this.h = h; this.r.setPixelRatio(this.pr); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.snow.uniforms.s.value = h * this.pr * 1.5; this.kick(); }
+  size() { const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return; this.w = w; this.h = h; if (!this.phone) this.pr = Math.max(this.minPR, Math.min(this.pr, Math.sqrt(2.2e6 / (w * h)))); this.r.setPixelRatio(this.pr); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.snow.uniforms.s.value = h * this.pr * 1.5; this.kick(); }
   mount(el) { if (this.el.parentNode !== el) { el.prepend(this.el); } this.size(); }
   play(on) { this.active = on; if (on) this.kick(); }
   setTree(o) { if (!this.tree) { if (!o) return; this.tree = new Tree3D(this); } this.tree.set(o); this.kick(); }
   kick() { if (this.active && !this.raf) this.raf = requestAnimationFrame(this.loop); }
   spinTo(n, dur, style) {
-    const k = wheelIdx(n), from = this.phi, turns = Math.max(1, Math.round(dur / 1500));
-    let to = k * STEP + (Math.random() - .5) * STEP * .5; while (to > from - turns * TAU) to -= TAU;
-    this.ball.visible = false; this.num = n;
-    this.spin = { from, to, start: performance.now(), dur, T: EASES[style] || EASE }; this.mode = 'spin'; this.kick();
+    const k = wheelIdx(n), from = this.phi, turns = Math.max(1, Math.round(dur / 1700));
+    let to = k * STEP; while (to > from - turns * TAU) to -= TAU;
+    this.ball.visible = false; this.num = n; this.lean = 0;
+    this.spin = { to, start: performance.now(), dur, path: spinPath(dur, (from - to) / STEP, n, style) }; this.mode = 'spin'; this.kick();
     return new Promise(res => setTimeout(() => { this.phi = to % TAU; this.reveal(n); res(); }, dur));
   }
   reveal(n) {
@@ -522,14 +540,14 @@ class Stage3D {
     this.ft += (dt - this.ft) * .05; if (++this.frames > 50) { this.frames = 0; if (this.ft > (this.cd && !this.card.busy ? 40 : 23) && this.pr > this.minPR) { this.pr = Math.max(this.minPR, this.pr * .8); this.r.setPixelRatio(this.pr); this.r.setSize(this.w, this.h, false); this.snow.uniforms.s.value = this.h * this.pr * 1.5; } }
     let z = 0, sp = 0;
     if (this.mode === 'spin') {
-      const s = this.spin, p = clamp((now - s.start) / s.dur), prev = this.phi; this.phi = s.from + (s.to - s.from) * easeOf(s.T, p); sp = Math.abs(this.phi - prev) / Math.max(dt, 1) * 1000;
-      z = smooth(.58, .9, p);
+      const s = this.spin, p = clamp((now - s.start) / s.dur), prev = this.phi; const left = s.path.at(now - s.start); this.phi = s.to - left * STEP; { const fr = ((-left - .5) % 1 + 1) % 1, slow = p > s.path.pc && left < -.3; this.lean = slow ? .15 * smooth(.2, .0, fr) : 0; } // ใกล้หมุด ดาวจะงอตามแรงดัน sp = Math.abs(this.phi - prev) / Math.max(dt, 1) * 1000;
+      z = smooth(Math.max(.15, s.path.pc - .22), s.path.pc + .06, p);
       const seg = Math.floor(this.phi / STEP + .5); if (seg !== this.seg) { this.seg = seg; this.kickStar = Math.min(.5, .12 + sp * .05); if (this.onTick) this.onTick(sp); }
     } else if (this.mode === 'reveal') { z = 1 - smooth(.25, 1.3, (now - this.rt) / 1000); }
     else { this.phi -= dt * .00006; }
     this.zoom = z;
     this.wheel.rotation.z = this.phi; this.blurMat.opacity = smooth(2.2, 5.5, sp) * .92; this.blur.visible = this.blurMat.opacity > .01;
-    this.kickStar = (this.kickStar || 0) * Math.pow(.985, dt); this.star.rotation.z = this.kickStar; this.star.scale.setScalar(1 + Math.sin(t * 3) * .03);
+    this.kickStar = (this.kickStar || 0) * Math.pow(.985, dt); this.star.rotation.z = Math.max(this.kickStar, this.mode === 'spin' ? this.lean || 0 : 0); this.star.scale.setScalar(1 + Math.sin(t * 3) * .03);
     // ไฟวิ่ง
     const C = this._c || (this._c = new THREE.Color()), run = this.mode === 'idle' ? t * 5 : t * 22;
     for (let i = 0; i < 40; i++) { const on = this.mode === 'reveal' ? Math.floor(t * 8) % 2 === i % 2 : (i - Math.floor(run)) % 4 === 0 || (i - Math.floor(run)) % 4 === -4; C.setRGB(on ? 1.6 : .55, on ? 1.35 : .32, on ? .75 : .08); this.bulbs.setColorAt(i, C); } this.bulbs.instanceColor.needsUpdate = true;
@@ -713,7 +731,9 @@ class Stage2D {
   setCalled(l) { const k = l.join(); if (k === this.ck) return; this.ck = k; const c = drawFace(1100, l); c.style.cssText = 'width:100%;height:100%;border-radius:50%'; this.d.replaceChildren(c); }
   mount(el) { if (this.el.parentNode !== el) el.prepend(this.el); } play() {} size() {}
   setTree(o) { let x = this.el.querySelector('.t2'); if (!x) { if (!o) return; x = document.createElement('div'); x.className = 't2'; this.el.append(x); } x.hidden = !o; this.el.firstChild.style.visibility = o ? 'hidden' : ''; if (!o) return; const k = JSON.stringify(o); if (k === this.tk) return; this.tk = k; x.style.height = o.reg.f * 100 + '%'; x.innerHTML = '<div class="tr2">🎄</div>' + [...(o.me ? [o.me] : []), ...o.names.filter(n => !o.me || n[0] !== o.me[0])].slice(0, 24).map(n => `<span>${esc(n[1])} ${esc(n[0])}</span>`).join(''); }
-  spinTo(n, dur) { this.b.innerHTML = ''; let to = wheelIdx(n) * STEP; while (to > this.phi - TAU * 4) to -= TAU; this.phi = to; this.d.style.transition = `transform ${dur}ms cubic-bezier(.12,.6,.1,1)`; this.d.style.transform = `rotate(${-to}rad)`; return new Promise(r => setTimeout(() => { this.b.innerHTML = ballHTML(n, 'pop'); r(); }, dur)); }
+  spinTo(n, dur, style) { this.b.innerHTML = ''; let to = wheelIdx(n) * STEP; while (to > this.phi - TAU * 4) to -= TAU; const P = spinPath(dur, (this.phi - to) / STEP, n, style), t0 = performance.now(); this.d.style.transition = 'none'; let last = 0;
+    const f = now => { const ms = now - t0; if (ms >= dur || this.sp !== f) return; const x = P.at(ms); this.d.style.transform = `rotate(${-(to - x * STEP)}rad)`; const sg = Math.floor(x + .5); if (sg !== last) { last = sg; if (this.onTick) this.onTick(ms > (P.Tm || dur * .7) ? .5 : 4); } requestAnimationFrame(f); }; this.sp = f; requestAnimationFrame(f);
+    return new Promise(r => setTimeout(() => { this.sp = null; this.phi = to; this.d.style.transform = `rotate(${-to}rad)`; this.b.innerHTML = ballHTML(n, 'pop'); r(); }, dur)); }
   rest() { this.b.innerHTML = ''; }
 }
 
@@ -739,13 +759,27 @@ const Snd = {
   unlock() {
     if (!this.ctx) {
       const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-      const c = this.ctx = new A(); this.master = c.createGain(); const cp = c.createDynamicsCompressor(); this.master.connect(cp).connect(c.destination);
-      this.mg = c.createGain(); this.mg.gain.value = .5; this.mg.connect(this.master);
+      const c = this.ctx = new A({ latencyHint: role === 'tv' ? 'playback' : 'interactive' }); this.master = c.createGain(); const cp = c.createDynamicsCompressor(); this.master.connect(cp).connect(c.destination); this.voice = c.createGain(); this.voice.gain.value = 1.5; this.voice.connect(cp);
+      this.mg = c.createGain(); this.mg.gain.value = 0; this.mg.connect(this.master); this.fg = c.createGain(); this.fg.gain.value = 0; this.fg.connect(this.master);
       const b = this.nb = c.createBuffer(1, c.sampleRate, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      this.level(); setInterval(() => this.sched(), 90);
+      this.level(); setInterval(() => this.music(), 120); if (role === 'tv') ['spin5', 'spin8', 'spin12', 'win', 'clap', 'boom', 'hit', 'drum', 'newyear', this.theme].forEach(n => this.load(n)); else if (role === 'player') this.load('hit');
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.ctx.state !== 'running') { const p = this.ctx.resume(); p && p.catch && p.catch(() => {}); }
   },
+  // ไฟล์เสียงที่ทำไว้ล่วงหน้า เล่นลื่นแม้เครื่องกำลังวาดภาพ 3 มิติหนัก ๆ
+  buf: {}, wait: {},
+  load(n) { if (this.buf[n] || this.wait[n]) return this.wait[n]; return this.wait[n] = (async () => { for (let i = 0; i < 3; i++) { try { const q = await fetch(`audio/${n}.mp3`); if (q.status === 404) break; if (!q.ok) throw 0; const a = await q.arrayBuffer(); this.buf[n] = await new Promise((y, x) => { const p = this.ctx.decodeAudioData(a, y, x); p && p.catch && p.catch(() => {}); }); return; } catch (e) { await new Promise(y => setTimeout(y, 1500)); } } this.buf[n] = null; })(); },
+  shot(n, off = 0, v = 1) { const b = this.buf[n]; if (!b) { if (b === undefined && this.ctx) this.load(n); return null; } const c = this.ctx, x = c.createBufferSource(), g = c.createGain(); x.buffer = b; g.gain.value = v; x.connect(g).connect(this.master); x.start(0, Math.max(0, off)); return x; },
+  // เพลงพื้นหลังวนต่อเนื่อง ไม่หยุดตอนวงล้อหมุน แค่หรี่ลง
+  music() {
+    const c = this.ctx; if (!c || c.state !== 'running') return; const want = (this.wantMusic || this.party) && this.on ? this.force || this.theme : null, now = c.currentTime;
+    if (want && this.buf[want] === null) { this.fg.gain.value = 0; return this.sched(); } // โหลดไฟล์ไม่ได้ ใช้เพลงแบบสร้างสดแทน
+    if (want && !this.buf[want]) this.load(want);
+    if (this.cur && this.cur.n !== want && (!want || this.buf[want])) { const o = this.cur; o.g.gain.setTargetAtTime(0, now, .25); o.x.stop(now + 1.4); this.cur = null; }
+    if (want && !this.cur && this.buf[want]) { const x = c.createBufferSource(), g = c.createGain(), L = this.loops[want]; x.buffer = this.buf[want]; x.loop = true; x.loopStart = 1.8; x.loopEnd = 1.8 + L; g.gain.value = 1; x.connect(g).connect(this.fg); x.start(); this.cur = { n: want, x, g }; }
+    this.fg.gain.setTargetAtTime(this.spinning ? .26 : .8, now, .3);
+  },
+  loops: { xmas: 192 * 30 / 176, newyear: 136 * 30 / 138, thrill: 96 * 30 / 132, party: 64 * 30 / 156 },
   level() { if (this.ctx) this.master.gain.setTargetAtTime(this.on ? this.vol : 0, this.ctx.currentTime, .05); },
   tone(f, t, d, o = {}) { const c = this.ctx, x = c.createOscillator(), g = c.createGain(); x.type = o.w || 'triangle'; x.frequency.setValueAtTime(f, t); if (o.to) x.frequency.exponentialRampToValueAtTime(o.to, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(o.v || .2, t + .008); g.gain.exponentialRampToValueAtTime(.0008, t + d); x.connect(g).connect(o.out || this.master); x.start(t); x.stop(t + d + .02); },
   noise(t, d, o = {}) { const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.nb; s.loop = true; f.type = o.ty || 'highpass'; f.frequency.value = o.f || 5000; f.Q.value = o.q || .7; g.gain.setValueAtTime(o.v || .1, t); g.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(f).connect(g).connect(o.out || this.master); s.start(t, Math.random() * .8); s.stop(t + d + .02); },
@@ -766,8 +800,8 @@ const Snd = {
   })(),
   sched() {
     const c = this.ctx; if (!c || c.state !== 'running') return;
-    const play = (this.wantMusic || this.party) && this.on && !this.spinning;
-    this.mg.gain.setTargetAtTime(play ? .5 : 0, c.currentTime, .12);
+    const play = (this.wantMusic || this.party) && this.on;
+    this.mg.gain.setTargetAtTime(play ? (this.spinning ? .16 : .5) : 0, c.currentTime, .12);
     if (!play) { this.pos = null; return; }
     const S = this.songs[this.force || this.theme] || this.songs.xmas;
     if (!this.pos || this.pos.S !== S) this.pos = { S, t: c.currentTime + .1, i: 0, k: 0, left: 0 };
@@ -785,22 +819,22 @@ const Snd = {
   },
   tick(sp) { const c = this.ctx; if (!c || !this.on) return; const n = c.currentTime; if (n - (this.lt || 0) < .042) return; this.lt = n; this.tone(sp < 1 ? 1500 : 1050, n, .045, { w: 'square', v: sp < 1 ? .16 : .07 }); },
   // กลองรัวเร่งขึ้นเรื่อย ๆ จนวงล้อหยุด
-  spin(dur) { const c = this.ctx; if (!c || !this.on) return; const t0 = c.currentTime, D = dur / 1000; let x = 0, i = 0; while (x < D - .45) { const p = x / D; this.noise(t0 + x, .07, { ty: 'bandpass', f: 1900, v: .05 + p * .22 }); if (i % 4 === 0) this.tone(110 + p * 40, t0 + x, .2, { w: 'sine', v: .3, to: 45 }); if (p > .35 && i % 2 === 0) this.tone(this.hz([57, 60, 64, 67, 69, 72, 76, 79][Math.min(7, Math.floor((p - .35) * 12))] + (i % 4 ? 12 : 0)), t0 + x, .13, { w: 'sawtooth', v: .05 }); x += .19 - .13 * p; i++; } for (let h = D * .58; h < D - .3; h += .62 - .24 * (h / D)) this.heart(t0 + h, .55); this.tone(160, t0 + D * .45, D * .55 - .4, { w: 'sawtooth', v: .045, to: 900 }); },
-  hit() { const c = this.ctx; if (!c || !this.on) return; const t = c.currentTime; this.noise(t, 1.5, { f: 4200, v: .32 }); this.tone(90, t, .5, { w: 'sine', v: .6, to: 35 }); [72, 76, 79, 84].forEach((n, i) => { this.tone(this.hz(n), t + i * .05, 1.1, { v: .15 }); this.tone(this.hz(n + 12), t + i * .05, .8, { w: 'sine', v: .07 }); }); },
+  spin(dur) { const c = this.ctx; if (!c || !this.on) return; const k = [5, 8, 12].find(x => (x + 1.6) * 1000 >= dur), len = (k || 0) + 1.6; if (k && this.buf['spin' + k]) { this.shot('spin' + k, len - dur / 1000); return; } const t0 = c.currentTime, D = dur / 1000; let x = 0, i = 0; while (x < D - .45) { const p = x / D; this.noise(t0 + x, .07, { ty: 'bandpass', f: 1900, v: .05 + p * .22 }); if (i % 4 === 0) this.tone(110 + p * 40, t0 + x, .2, { w: 'sine', v: .3, to: 45 }); if (p > .35 && i % 2 === 0) this.tone(this.hz([57, 60, 64, 67, 69, 72, 76, 79][Math.min(7, Math.floor((p - .35) * 12))] + (i % 4 ? 12 : 0)), t0 + x, .13, { w: 'sawtooth', v: .05 }); x += .19 - .13 * p; i++; } for (let h = D * .58; h < D - .3; h += .62 - .24 * (h / D)) this.heart(t0 + h, .55); this.tone(160, t0 + D * .45, D * .55 - .4, { w: 'sawtooth', v: .045, to: 900 }); },
+  hit() { const c = this.ctx; if (!c || !this.on) return; if (this.shot('hit')) return; const t = c.currentTime; this.noise(t, 1.5, { f: 4200, v: .32 }); this.tone(90, t, .5, { w: 'sine', v: .6, to: 35 }); [72, 76, 79, 84].forEach((n, i) => { this.tone(this.hz(n), t + i * .05, 1.1, { v: .15 }); this.tone(this.hz(n + 12), t + i * .05, .8, { w: 'sine', v: .07 }); }); },
   mark() { const c = this.ctx; if (!c) return; const t = c.currentTime; [76, 83, 88].forEach((n, i) => this.tone(this.hz(n), t + i * .06, .28, { v: .16 })); },
   bad() { const c = this.ctx; if (!c) return; this.tone(190, c.currentTime, .22, { w: 'square', v: .1, to: 110 }); },
   tap() { const c = this.ctx; if (c) this.tone(620, c.currentTime, .06, { w: 'sine', v: .15 }); },
   // เสียงพลุ: หวีดขึ้นฟ้า ระเบิด แล้วแตกประกาย
-  boom(late) { const c = this.ctx; if (!c || !this.on) return; const n = c.currentTime; if (n - (this.lb || 0) < .3) return; this.lb = n; const t = n + (late || 0), v = .6 + Math.random() * .4; this.noise(t, .9, { ty: 'lowpass', f: 420, v: .5 * v }); this.tone(105, t, .55, { w: 'sine', v: .5 * v, to: 30 }); for (let i = 0; i < 14; i++) this.noise(t + .18 + Math.random() * .8, .03, { f: 3500 + Math.random() * 4000, v: .09 }); if (Math.random() < .45) this.tone(480, t + .5, .55, { w: 'sine', v: .05, to: 2100 }); },
+  boom(late) { const c = this.ctx; if (!c || !this.on) return; const n = c.currentTime; if (n - (this.lb || 0) < .3) return; this.lb = n; if (this.shot('boom', 0, .5 + Math.random() * .5)) return; const t = n + (late || 0), v = .6 + Math.random() * .4; this.noise(t, .9, { ty: 'lowpass', f: 420, v: .5 * v }); this.tone(105, t, .55, { w: 'sine', v: .5 * v, to: 30 }); for (let i = 0; i < 14; i++) this.noise(t + .18 + Math.random() * .8, .03, { f: 3500 + Math.random() * 4000, v: .09 }); if (Math.random() < .45) this.tone(480, t + .5, .55, { w: 'sine', v: .05, to: 2100 }); },
   near() { const c = this.ctx; if (!c) return; [0, .16, .32].forEach(d => this.tone(1180, c.currentTime + d, .12, { w: 'square', v: .07 })); },
-  drum() { const c = this.ctx; if (!c) return; for (let i = 0; i < 42; i++) this.noise(c.currentTime + i * .05, .06, { ty: 'bandpass', f: 1800, v: .05 + i * .006 }); this.noise(c.currentTime + 2.15, 1.2, { f: 4000, v: .35 }); this.tone(90, c.currentTime + 2.15, .5, { w: 'sine', v: .6, to: 35 }); },
-  clap() { const c = this.ctx; if (!c) return; for (let i = 0; i < 130; i++) { const x = Math.random() * 3.2; this.noise(c.currentTime + x, .035 + Math.random() * .03, { ty: 'bandpass', f: 900 + Math.random() * 1500, q: 1.4, v: .3 * (1 - x / 3.6) }); } },
+  drum() { const c = this.ctx; if (!c) return; if (this.shot('drum')) return; for (let i = 0; i < 42; i++) this.noise(c.currentTime + i * .05, .06, { ty: 'bandpass', f: 1800, v: .05 + i * .006 }); this.noise(c.currentTime + 2.15, 1.2, { f: 4000, v: .35 }); this.tone(90, c.currentTime + 2.15, .5, { w: 'sine', v: .6, to: 35 }); },
+  clap() { const c = this.ctx; if (!c) return; if (this.shot('clap')) return; for (let i = 0; i < 130; i++) { const x = Math.random() * 3.2; this.noise(c.currentTime + x, .035 + Math.random() * .03, { ty: 'bandpass', f: 900 + Math.random() * 1500, q: 1.4, v: .3 * (1 - x / 3.6) }); } },
   horn() { const c = this.ctx; if (!c) return; [[0, .13], [.18, .13], [.36, .7]].forEach(([d, l]) => [350, 440, 523].forEach(f => this.tone(f, c.currentTime + d, l, { w: 'sawtooth', v: .1 }))); },
   laugh() { const c = this.ctx; if (!c) return; for (let i = 0; i < 7; i++) this.tone(520 - i * 28, c.currentTime + i * .14, .12, { w: 'square', v: .08, to: 340 - i * 18 }); },
-  win() { const c = this.ctx; if (!c || !this.on) return; const t = c.currentTime; [[67, 0], [72, .16], [76, .32], [79, .48], [76, .72], [79, .88], [84, 1.05]].forEach(([n, d], i) => [0, 4, 7].forEach(x => this.tone(this.hz(n + (i > 5 ? x : x ? -x : 0)), t + d, i > 5 ? 2 : .32, { w: 'sawtooth', v: .07 }))); this.noise(t + 1.05, 2, { f: 4000, v: .3 }); this.tone(90, t + 1.05, .6, { w: 'sine', v: .6, to: 35 }); setTimeout(() => this.clap(), 900); },
+  win() { const c = this.ctx; if (!c || !this.on) return; if (this.shot('win')) return; const t = c.currentTime; [[67, 0], [72, .16], [76, .32], [79, .48], [76, .72], [79, .88], [84, 1.05]].forEach(([n, d], i) => [0, 4, 7].forEach(x => this.tone(this.hz(n + (i > 5 ? x : x ? -x : 0)), t + d, i > 5 ? 2 : .32, { w: 'sawtooth', v: .07 }))); this.noise(t + 1.05, 2, { f: 4000, v: .3 }); this.tone(90, t + 1.05, .6, { w: 'sine', v: .6, to: 35 }); setTimeout(() => this.clap(), 900); },
 // หัวใจเต้นช่วงลุ้น
   heart(t, v) { this.tone(72, t, .16, { w: 'sine', v, to: 38 }); this.tone(62, t + .17, .2, { w: 'sine', v: v * .75, to: 34 }); },
-  duck(ms) { if (!this.ctx) return; clearTimeout(this.dk); this.master.gain.setTargetAtTime(this.on ? this.vol * .38 : 0, this.ctx.currentTime, .04); this.dk = setTimeout(() => this.level(), ms); }
+  duck(ms) { if (!this.ctx) return; clearTimeout(this.dk); this.master.gain.setTargetAtTime(this.on ? this.vol * .34 : 0, this.ctx.currentTime, .04); this.dk = setTimeout(() => this.level(), ms); }
 };
 
 /* ===================== ผู้ประกาศภาษาไทย ===================== */
@@ -808,22 +842,36 @@ const THN = ['ศูนย์', 'หนึ่ง', 'สอง', 'สาม', '�
 const thaiNum = n => { const t = Math.floor(n / 10), u = n % 10; return (t ? (t === 1 ? '' : t === 2 ? 'ยี่' : THN[t]) + 'สิบ' : '') + (u ? (t && u === 1 ? 'เอ็ด' : THN[u]) : ''); };
 const thaiLet = n => ({ B: 'บี', I: 'ไอ', N: 'เอ็น', G: 'จี', O: 'โอ' }[LET(n)]);
 const pickOne = a => a[Math.floor(Math.random() * a.length)];
+// เสียงที่อัดเองเก็บไว้ในเครื่อง (หน้า voice) ถ้ามีจะใช้ก่อนเสียงของเครื่อง
+const Clips = {
+  m: {}, n: 0,
+  open() { return new Promise((y, x) => { const q = indexedDB.open('bingo-voice', 1); q.onupgradeneeded = () => q.result.createObjectStore('c'); q.onsuccess = () => y(q.result); q.onerror = () => x(q.error); }); },
+  async load() { try { const db = await this.open(), o = db.transaction('c').objectStore('c'), rq = q => new Promise((y, x) => { q.onsuccess = () => y(q.result); q.onerror = x; }), [k, v] = await Promise.all([rq(o.getAllKeys()), rq(o.getAll())]); db.close(); this.raw = {}; this.m = {}; k.forEach((n, i) => this.raw[n] = v[i]); this.n = k.filter(n => /^n\d/.test(n)).length; } catch (e) { this.raw = {}; this.n = 0; } TV.voiceUI(); },
+  get(k) { const v = this.raw && this.raw[k], c = Snd.ctx; if (!v || !c) return null; if (this.m[k]) return this.m[k]; const p = new Int16Array(v.pcm), b = c.createBuffer(1, p.length, v.sr), d = b.getChannelData(0); for (let i = 0; i < p.length; i++) d[i] = p[i] / 32768; return this.m[k] = b; }
+};
 const Say = {
-  v: null, id: 0,
-  init() { const S = window.speechSynthesis; if (!S) return; const f = () => { const th = S.getVoices().filter(v => /^th/i.test(v.lang)); // เลือกเฉพาะเสียงไทย ถ้ามีหลายเสียงเลือกแบบธรรมชาติก่อน
-      this.v = th.sort((a, b) => /natural|premwadee|achara/i.test(b.name) - /natural|premwadee|achara/i.test(a.name))[0] || null; TV.voiceUI(); }; f(); if (S.addEventListener) S.addEventListener('voiceschanged', f); else S.onvoiceschanged = f; [400, 1500, 4000].forEach(t => setTimeout(f, t)); },
-  ok() { return !!this.v; },
-  // เครื่องไหนเป็นคนพูด: จอทีวี หรือมือถือแอดมินถ้าเปิดไว้
-  mine() { return this.v && Snd.on && G && G.settings.voice && (role === 'tv' || (role === 'admin' && store.get('speak'))); },
-  now(text, o = {}) { if (!this.v || !Snd.on) return; try { const S = speechSynthesis, u = new SpeechSynthesisUtterance(text); u.voice = this.v; u.lang = this.v.lang; u.rate = o.rate || 1; u.pitch = o.pitch || 1.08; u.volume = Math.min(1, Snd.vol + .3); if (!o.queue) S.cancel(); Snd.duck(500 + text.length * 95 / u.rate); S.speak(u); } catch (e) {} },
+  v: null, id: 0, list: [], bad: new Set(),
+  init() { Clips.load(); const S = window.speechSynthesis; if (!S) return; const f = () => { this.list = S.getVoices().filter(v => /^th/i.test(v.lang) && !this.bad.has(v.name)); // เลือกเฉพาะเสียงไทย ถ้ามีหลายเสียงเลือกแบบธรรมชาติก่อน
+      const rank = v => /natural|premwadee|achara/i.test(v.name) ? 1 : 0; this.v = this.list.sort((a, b) => rank(b) - rank(a))[0] || null; TV.voiceUI(); }; this.find = f; f(); if (S.addEventListener) S.addEventListener('voiceschanged', f); else S.onvoiceschanged = f; [400, 1500, 4000, 9000].forEach(t => setTimeout(f, t)); },
+  ok() { return !!this.v || Clips.n >= 75; },
+  mine() { return this.ok() && Snd.on && G && G.settings.voice && (role === 'tv' || (role === 'admin' && store.get('speak'))); }, // จอทีวีเป็นคนพูด หรือมือถือแอดมินถ้าเปิดไว้
+  clip(k) { const b = Clips.get(k); if (!b || !Snd.on) return false; try { this.cx && this.cx.stop(); } catch (e) {} const x = this.cx = Snd.ctx.createBufferSource(); x.buffer = b; Snd.voice.gain.value = .5 + Snd.vol * 1.3; x.connect(Snd.voice); x.start(); Snd.duck(b.duration * 1000 + 250); return true; },
+  now(text, o = {}) {
+    if (o.k && Clips.n && this.clip(o.k)) return; if (!this.v || !Snd.on || (o.k && Clips.n >= 75 && /^n/.test(o.k))) return;
+    const S = speechSynthesis, seq = this.seq = (this.seq || 0) + 1, go = again => { if (seq !== this.seq || !this.v) return; const u = this.u = new SpeechSynthesisUtterance(text), v = this.v; u.voice = v; u.lang = v.lang; u.rate = o.rate || 1; u.pitch = o.pitch || 1.08; u.volume = Math.min(1, Snd.vol + .3); let on = false; u.onstart = () => { on = true; Snd.duck(400 + text.length * 90 / u.rate); };
+      u.onerror = e => { if (!on && !/cancel|interrupt/.test(e.error || '')) fail(); }; const fail = () => { if (on || seq !== this.seq) return; on = true; if (this.list.length > 1) { this.bad.add(v.name); this.find(); } if (!again) { S.cancel(); setTimeout(() => go(true), 90); } }; // เสียงนี้ไม่ตอบ ลองเสียงไทยตัวถัดไป
+      try { S.resume && S.resume(); S.speak(u); } catch (e) { fail(); } setTimeout(fail, 2600); };
+    // เว้นช่วงหลังสั่งหยุดเสียงเดิม ไม่อย่างนั้นบางเบราว์เซอร์จะกลืนประโยคใหม่หายไป
+    if (S.speaking || S.pending) { S.cancel(); setTimeout(go, 90); } else go();
+  },
   line(text, o) { if (this.mine()) this.now(text, o); },
   spin(dur, near) { // บทพากย์ช่วงวงล้อหมุน
     const id = ++this.id, at = (ms, f) => ms > 0 && setTimeout(() => id === this.id && f(), ms);
-    if (dur > 4500) this.line(near ? pickOne([`ตอนนี้มีคนลุ้นอีกช่องเดียว ${near} คน`, 'ใครเหลือช่องเดียว จับมือถือไว้ให้แน่น', 'ตัวนี้อาจมีคนบิงโก']) : pickOne(['วงล้อหมุนแล้ว มาลุ้นกัน', 'เลขต่อไป จะเป็นของใคร', 'เตรียมตัวให้ดี มาแล้ว', 'หมุนไป ลุ้นไปด้วยกัน']), { rate: 1.08, pitch: 1.15 });
-    at(dur - 1750, () => this.line('เลขที่ออก คือ', { rate: .88, pitch: 1.18 }));
+    const sp = 's' + (1 + Math.floor(Math.random() * 4)); if (dur > 4500) this.line(near && !Clips.n ? pickOne([`ตอนนี้มีคนลุ้นอีกช่องเดียว ${near} คน`, 'ใครเหลือช่องเดียว จับมือถือไว้ให้แน่น', 'ตัวนี้อาจมีคนบิงโก']) : pickOne(['วงล้อหมุนแล้ว มาลุ้นกัน', 'เลขต่อไป จะเป็นของใคร', 'เตรียมตัวให้ดี มาแล้ว', 'หมุนไป ลุ้นไปด้วยกัน']), { rate: 1.08, pitch: 1.15, k: sp });
+    at(dur - 1750, () => this.line('เลขที่ออก คือ', { rate: .88, pitch: 1.18, k: 'pre' }));
   },
-  number(n) { const id = ++this.id, w = `${thaiLet(n)}, ${thaiNum(n)}`; setTimeout(() => id === this.id && this.line(w + '!', { rate: .95, pitch: 1.2 }), 260); setTimeout(() => id === this.id && this.line(w, { rate: .78, pitch: 1.05 }), 2300); },
-  winner(w) { const id = ++this.id; setTimeout(() => id === this.id && this.line(`บิงโก! ขอแสดงความยินดีกับ คุณ${w.name} ผู้ชนะหนึ่งเดียวของรอบนี้`, { rate: .95, pitch: 1.2 }), 1500); }
+  number(n) { const id = ++this.id, w = `${thaiLet(n)}, ${thaiNum(n)}`; setTimeout(() => id === this.id && this.line(w + '!', { rate: .95, pitch: 1.2, k: 'n' + n }), 260); setTimeout(() => id === this.id && this.line(w, { rate: .78, pitch: 1.05, k: 'n' + n }), 2300); },
+  winner(w) { const id = ++this.id; setTimeout(() => id === this.id && this.line(`บิงโก! ขอแสดงความยินดีกับ คุณ${w.name} ผู้ชนะหนึ่งเดียวของรอบนี้`, { rate: .95, pitch: 1.2, k: 'win' }), 1500); }
 };
 
 /* ===================== พลุ คอนเฟตติ ===================== */
@@ -907,7 +955,7 @@ function take(s, t0) {
   const newRound = G && s.round !== G.round;
   if (newRound) { epoch++; Say.id++; spinning = false; Snd.spinning = false; pend = null; seenSeq = 0; Fx.stop(); Snd.force = Snd.party = null; $('#winner').hidden = true; endSpin(); stage && stage.rest(); }
   if (s.called.length && s.seq > seenSeq) {
-    const late = firstState && now() >= s.revealAt; seenSeq = s.seq;
+    const late = now() >= s.revealAt + (firstState ? 0 : 1800); seenSeq = s.seq; // กลับมาหลังเลขออกไปแล้ว ไม่ต้องดูวงล้อซ้ำ ไปที่การ์ดเลย
     if (!late && !spinning) { pend = s; if (!G || newRound) commit({ ...s, called: s.called.slice(0, -1), winner: null }); firstState = false; return doSpin(s); }
   }
   firstState = false;
@@ -928,13 +976,13 @@ async function doSpin(s) {
   }
   if (ep !== epoch) return;
   spinning = false; Snd.spinning = false; const p = pend; pend = null;
-  if (p && p.called.length > s.called.length && p.seq > s.seq) { seenSeq = p.seq; return doSpin(p); }
+  if (p && p.called.length > s.called.length && p.seq > s.seq) { seenSeq = p.seq; if (now() < p.revealAt + 1800) return doSpin(p); }
   commit(p || s);
 }
 // นับถอยหลังตอนแอดมินกดเริ่มเล่น
 async function countdown() {
   const ep = epoch, e = $('#count'); e.hidden = false;
-  for (const x of ['3', '2', '1', 'เริ่ม!']) { if (ep !== epoch) break; e.innerHTML = `<b class="logo">${x}</b>`; Say.line({ 3: 'สาม', 2: 'สอง', 1: 'หนึ่ง' }[x] || 'เริ่มเกม!', { rate: 1.05, pitch: 1.2 }); if (role !== 'admin') { if (x.length > 1) Snd.hit(); else Snd.near(); } navigator.vibrate && navigator.vibrate(60); await wait(800); }
+  for (const x of ['3', '2', '1', 'เริ่ม!']) { if (ep !== epoch) break; e.innerHTML = `<b class="logo">${x}</b>`; Say.line({ 3: 'สาม', 2: 'สอง', 1: 'หนึ่ง' }[x] || 'เริ่มเกม!', { rate: 1.05, pitch: 1.2, k: { 3: 'c3', 2: 'c2', 1: 'c1' }[x] || 'go' }); if (role !== 'admin') { if (x.length > 1) Snd.hit(); else Snd.near(); } navigator.vibrate && navigator.vibrate(60); await wait(800); }
   e.hidden = true; return ep === epoch;
 }
 function treeView() { // ต้นคริสต์มาสแขวนชื่อ แสดงเฉพาะช่วงรอเริ่มเกม
@@ -948,7 +996,7 @@ function commit(s, keepWheel) {
 }
 async function poll() {
   clearTimeout(pollT); if (!DEMO && role !== 'player' && !token()) { pollT = setTimeout(poll, 800); return; } if (poll.stop) return;
-  if (document.hidden && role === 'player') { pollT = setTimeout(poll, 4000); return; }
+  if (document.hidden && role === 'player' && !(P.auto && P.card)) { pollT = setTimeout(poll, 4000); return; } // เปิดเล่นอัตโนมัติไว้ ให้ตามเกมต่อเท่าที่มือถือยอม
   const t0 = Date.now(), r = await safe('state', role === 'player' ? { r: role } : { r: role, t: token() });
   if (r.ok) { if (fails > 2) toast('เชื่อมต่อได้แล้ว'); fails = 0; take(r, t0); } else if (r.auth && role !== 'player') { if (role === 'tv') TV.lock(); else if (A.t) { A.t = null; store.set('adm', null); A.login(); } } else { fails++; if (fails === 3) toast(r.net ? 'สัญญาณหลุด กำลังเชื่อมต่อใหม่' : r.message, 6000); }
   // ผู้เล่นเยอะขึ้น เว้นจังหวะถามห่างขึ้น ระบบหลังบ้านจะได้ไม่ค้าง
@@ -956,7 +1004,16 @@ async function poll() {
   if (role === 'player' && spinning && pend) gap = Math.max(gap, pend.revealAt - now() + Math.random() * Math.max(1200, pend.count * 50));
   pollT = setTimeout(poll, fails ? Math.min(15000, 2000 * 2 ** Math.min(fails, 3)) + Math.random() * 1000 : gap);
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { stage && stage.kick && stage.kick(); poll(); } });
+// สลับแอป รับสาย หรือล็อกจอ แล้วกลับมา
+let leftAt = 0, leftN = 0;
+function comeBack() {
+  if (document.hidden) { leftAt = Date.now(); leftN = G ? G.called.length : 0; if (P.away == null) P.away = leftN; return; }
+  if (Snd.ctx) Snd.unlock(); if (stage && stage.kick) stage.kick(); if (role === 'tv' || (role === 'player' && P.card)) TV.awake(); poll();
+  // ภาพ 3 มิติถูกมือถือปิดไประหว่างพัก เปิดหน้าใหม่ให้เอง การ์ดเดิมจะกลับมา
+  if (stage && stage.r) setTimeout(() => { if (!document.hidden && stage.r.getContext().isContextLost() && !DEMO) location.reload(); }, 1800);
+}
+document.addEventListener('visibilitychange', comeBack); addEventListener('pageshow', e => { if (e.persisted) comeBack(); }); addEventListener('online', () => poll());
+addEventListener('pointerdown', () => { if (Snd.ctx && Snd.ctx.state !== 'running') Snd.unlock(); }, true);
 
 /* --- จอวงล้อ --- */
 function startSpin(n, dur) {
@@ -1032,14 +1089,13 @@ const P = {
     let r; for (let i = 0; i < 8; i++) { r = await safe('join', { id: pid, name: nm, avatar: this.av, k: DEMO ? '' : roundKey() }); if (r.ok || !(r.net || r.retry)) break; await wait(900 * (i + 1) + Math.random() * 900); }
     if (role !== 'player') return;
     if (r.badcode || r.kicked) { // ต้องสแกน QR ของรอบใหม่
-      this.key = ' '; this.open(r.kicked ? r.message : auto ? `เปิดรอบที่ ${r.round} แล้ว สแกน QR ใหม่ หรือใส่รหัสรอบเพื่อเล่นต่อ` : r.message); const y = $('#ky'); if (y) { y.hidden = false; y.focus(); } treeView(); if (!auto) toast(r.message, 5000); return;
+      store.set('ses', null); this.key = ' '; this.open(r.kicked ? r.message : auto ? `เปิดรอบที่ ${r.round} แล้ว สแกน QR ใหม่ หรือใส่รหัสรอบเพื่อเล่นต่อ` : r.message); const y = $('#ky'); if (y) { y.hidden = false; y.focus(); } treeView(); if (!auto) toast(r.message, 5000); return;
     }
     if (!r.ok) { toast(r.message, 5000); if (b) { b.disabled = false; b.textContent = 'เข้าเล่นเกม'; } return; }
     if (!auto) { store.set('name', nm); store.set('av', this.av); }
     if (r.waiting) { this.waiting = true; this.card = null; this.lobby(); }
-    else { this.waiting = false; this.name = nm; this.shown = r.name; this.av = r.avatar; this.card = r.card; this.round = r.round; this.claimed = !!r.won; this.nearOn = false; const m = store.get('marks'); this.marks = m && m.r === r.round && m.c === r.card.join() ? m.m : [12]; if (r.state.started) this.board(); else this.lobby(); }
+    else { this.name = nm; this.enter(r); return; }
     if (r.state) take(r.state);
-    if (r.won) celebrate({ name: r.name, avatar: r.avatar, count: r.state.winner.count }, true);
   },
   // ห้องรอ: ต้นคริสต์มาส จำนวนผู้เล่น และวิธีเล่น
   lobby() {
@@ -1068,6 +1124,18 @@ const P = {
   mk3d() { // วางการ์ด 3 มิติทับตำแหน่งปุ่ม
     if (!stage || !stage.scene || !$('.tray')) return; if (stage.card) stage.card.free(); $('#play').classList.add('gl'); stage.mount(document.body);
     stage.card = new Card3D(stage, $('.tray'), this.card, this.av); stage.play(true);
+  },
+  // เปิดหน้าใหม่กลางเกม: พากลับเข้าการ์ดเดิมโดยไม่ต้องกรอกชื่อ
+  async resume() {
+    const z = store.get('ses'); if (!z || DEMO) return; const b = $('#go'); if (b) { b.disabled = true; b.textContent = 'กำลังพากลับเข้าเกม'; }
+    let r; for (let i = 0; i < 6; i++) { r = await safe('join', { id: pid, name: z.name, avatar: z.av, k: '' }); if (r.ok || !(r.net || r.retry)) break; await wait(900 * (i + 1)); }
+    if (role !== 'player' || this.card || !$('#join')) return; if (b) { b.disabled = false; b.textContent = 'เข้าเล่นเกม'; }
+    if (r.ok && r.card) { this.name = z.name; this.enter(r); toast('กลับเข้าเกมแล้ว การ์ดเดิมของคุณ'); } else if (!r.net && !r.retry) { store.set('ses', null); if (r.kicked) { this.note = r.message; $('#jc').textContent = r.message; } }
+  },
+  enter(r) { // รับการ์ดแล้วเข้าห้องรอหรือกระดาน
+    this.waiting = false; this.shown = r.name; this.av = r.avatar; this.card = r.card; this.round = r.round; this.claimed = !!r.won; this.nearOn = false; this.away = null; store.set('ses', { name: this.name, av: r.avatar });
+    const m = store.get('marks'); this.marks = m && m.r === r.round && m.c === r.card.join() ? m.m : [12]; if (r.state.started) this.board(); else this.lobby(); take(r.state);
+    if (r.won) celebrate({ name: r.name, avatar: r.avatar, count: r.state.winner.count }, true); else if (r.state.started && this.marks.length > 4) this.check();
   },
   async recheck() { const r = await safe('join', { id: pid, name: this.name, avatar: this.av, k: '' }); if (r.kicked) { this.key = ' '; this.auto = false; this.open(r.message); treeView(); toast(r.message, 6000); } },
   autoUI() { const b = $('#ap'); if (!b) return; const ok = !G || G.settings.autoplay !== false; b.hidden = !ok; b.setAttribute('aria-pressed', this.auto); $('#ape').textContent = this.auto ? 'เปิดอยู่' : 'ปิดอยู่'; $('#aps').textContent = this.auto ? 'ระบบกดให้ เปิดหน้านี้ค้างไว้' : 'ให้ระบบกดเลขแทนคุณ'; },
@@ -1111,6 +1179,7 @@ const P = {
     if (this.sh !== c.join() + this.round) { this.sh = c.join() + this.round; $('#nb').innerHTML = n ? ballHTML(n, 'big pop') : ''; $('#pv').innerHTML = c.slice(-6, -1).reverse().map(x => ballHTML(x)).join(''); }
     $('#st').textContent = s.winner ? 'ผู้ชนะ: ' + s.winner.name : n ? `${LET(n)} ${n}  (ตัวที่ ${c.length})` : 'เลขแรกกำลังมา';
     $$('.cell').forEach((el, i) => el.classList.toggle('hint', !!s.settings.hint && !s.winner && c.includes(this.card[i]) && !this.marks.includes(i)));
+    if (this.away != null && !document.hidden && !spinning) { const ms = c.slice(this.away); this.away = null; if (ms.length && !s.winner) toast(`ระหว่างที่คุณไม่อยู่ ออก ${ms.length} เลข: ${ms.slice(-8).map(x => LET(x) + ' ' + x).join(', ')}`, 8000); }
     this.msg(); this.autoUI(); if (this.auto) this.autoRun();
   }
 };
@@ -1158,7 +1227,7 @@ const A = {
     $('#draw').onclick = () => this.draw(); $('#new').onclick = () => this.fresh();
     $('#otv').onclick = () => { if (DEMO) go('tv'); else window.open(location.href.split('#')[0] + '#tv', '_blank'); };
     $('#out').onclick = () => { this.auto = false; this.t = null; store.set('adm', null); this.login(); };
-    $('#spk').checked = !!store.get('speak') && Say.ok(); $('#spk').onchange = e => { const on = e.target.checked; if (on && !Say.ok()) { e.target.checked = false; toast('มือถือเครื่องนี้ไม่มีเสียงภาษาไทย', 4000); return; } store.set('speak', on); Snd.unlock(); if (on) { Say.now('บี, สิบสอง! มือถือนี้พร้อมประกาศเลขแล้ว', { pitch: 1.2 }); toast('มือถือนี้จะประกาศเลขเป็นภาษาไทย'); } };
+    $('#spk').checked = !!store.get('speak') && Say.ok(); $('#spk').onchange = e => { const on = e.target.checked; if (on && !Say.ok()) { e.target.checked = false; toast('เครื่องนี้ไม่มีเสียงภาษาไทย', 4000); return; } store.set('speak', on); Snd.unlock(); if (on) { Say.now('บี, สิบสอง! มือถือนี้พร้อมประกาศเลขแล้ว', { pitch: 1.2, k: 'n12' }); toast('มือถือนี้จะประกาศเลขเป็นภาษาไทย'); } };
     $('#pad').onclick = () => this.prizeForm();
     $('#pzs').onclick = async e => { const b = e.target.closest('button'); if (!b) return; const p = (G.prizes || []).find(x => x.id === b.dataset.id); if (b.dataset.do === 'auto') { const r = await this.cmd('puse', { id: '' }); if (r.ok) toast('กลับไปเลือกตามจำนวนคนแล้ว'); return; } if (!p) return;
       if (b.dataset.do === 'use') { const r = await this.cmd('puse', { id: p.id }); if (r.ok) toast('ใช้รางวัลนี้ในรอบนี้แล้ว'); } else if (b.dataset.do === 'edit') this.prizeForm(p); else if (await ask('ลบรางวัลนี้?', prizeText(p), 'ลบรางวัล')) { const r = await this.cmd('pdel', { id: p.id }); if (r.ok) toast('ลบแล้ว'); } };
@@ -1228,16 +1297,20 @@ const A = {
 const TV = {
   open() {
     this.k = this.wk = this.ck = null; this.started = this.started || false;
-    $('#app').innerHTML = `<div id="tv"><div class="ttl"><div class="logo" id="tt"></div><u class="tw">✦</u><u class="tw w2">✦</u><u class="tw w3">✦</u><p id="tr"></p></div><div id="tpz"></div><div class="st" id="ts"></div><div class="tvb"><button class="btn3 navy" id="fs" aria-label="เต็มจอ">⛶</button><button class="btn3 navy" id="tm" aria-label="เปิดปิดเสียง">${Snd.on ? '🔊' : '🔇'}</button></div><div class="recent" id="tl"></div><div class="panel"><div class="heads"><div><b id="tc">0</b><span>ผู้เล่น<br>รอบนี้</span></div><div class="hot"><b id="tn">0</b><span>ใกล้<br>บิงโก</span></div></div><div id="tb" style="flex:1;display:flex;flex-direction:column;min-height:0"></div></div>
+    $('#app').innerHTML = `<div id="tv"><div class="ttl"><div class="logo" id="tt"></div><u class="tw">✦</u><u class="tw w2">✦</u><u class="tw w3">✦</u><p id="tr"></p></div><div id="tpz"></div><div class="st" id="ts"></div><div class="tvb"><button class="btn3 navy" id="fs" aria-label="เต็มจอ">⛶</button><button class="btn3 navy" id="tm" aria-label="เปิดปิดเสียง">${Snd.on ? '🔊' : '🔇'}</button></div><a class="nov" id="nov" href="voice/" hidden>เครื่องนี้ไม่มีเสียงไทย กดเพื่ออัดเสียง</a><div class="recent" id="tl"></div><div class="panel"><div class="heads"><div><b id="tc">0</b><span>ผู้เล่น<br>รอบนี้</span></div><div class="hot"><b id="tn">0</b><span>ใกล้<br>บิงโก</span></div></div><div id="tb" style="flex:1;display:flex;flex-direction:column;min-height:0"></div></div>
     ${this.started ? '' : `<form id="tvGate">${token() || DEMO ? '' : '<input class="field" id="tpin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="รหัสแอดมิน" placeholder="รหัสแอดมิน">'}<button class="btn3 gold">เปิดจอทีวีเต็มจอพร้อมเสียง</button><p>ต่อคอมพิวเตอร์เข้ากับทีวี แล้วกดปุ่มนี้หนึ่งครั้ง</p><p class="tvv" id="tvv"></p></form>`}</div>`;
     if (stage) { stage.mount(document.body); this.fit(); stage.play(true); }
-    this.voiceUI(); const g = $('#tvGate'); if (g) g.onsubmit = async e => { e.preventDefault(); Snd.unlock(); Say.now('ยินดีต้อนรับ', { pitch: 1.15 }); this.full(); const i = $('#tpin'); if (i) { const r = await safe('login', { pin: i.value.trim() }); if (!r.ok) { toast(r.message, 5000); i.select(); return; } store.set('adm', r.t); poll(); } this.started = true; this.awake(); g.remove(); };
+    this.voiceUI(); const g = $('#tvGate'); if (g) g.onsubmit = async e => { e.preventDefault(); Snd.unlock(); Say.now('ยินดีต้อนรับ', { pitch: 1.15 }); this.full(); const i = $('#tpin'); if (i) { const r = await safe('login', { pin: i.value.trim() }); if (!r.ok) { toast(r.message, 5000); i.select(); return; } store.set('adm', r.t); poll(); } this.started = true; this.awake(); g.remove(); this.voiceUI(); };
     $('#fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : this.full();
     $('#tm').onclick = e => { Snd.unlock(); Snd.on = !Snd.on; Snd.level(); e.currentTarget.textContent = Snd.on ? '🔊' : '🔇'; };
     if (G) this.render();
   },
   lock() { store.set('adm', null); this.started = false; G = null; firstState = true; seenSeq = 0; this.open(); },
-  voiceUI() { const e = $('#tvv'); if (e) e.innerHTML = Say.ok() ? 'เสียงประกาศภาษาไทยพร้อมแล้ว <button type="button" class="btn3 navy sm" id="tvt">ลองฟังเสียง</button>' : 'เครื่องนี้ไม่มีเสียงภาษาไทย ให้เปิดลิงก์นี้ด้วย Microsoft Edge หรือเปิด "ประกาศเลขจากมือถือนี้" ในหน้าแอดมิน'; const b = $('#tvt'); if (b) b.onclick = () => { Snd.unlock(); Say.now('บี, สิบสอง! ยินดีต้อนรับสู่ บิงโกลุ้นรางวัล', { pitch: 1.2 }); }; },
+  voiceUI() {
+    const e = $('#tvv'), ok = Say.ok(), rec = Clips.n >= 75, pg = 'voice/'; if ($('#nov')) $('#nov').hidden = ok || !this.started; if (!e) return;
+    e.innerHTML = (ok ? `✅ เสียงประกาศไทยพร้อม (${rec ? 'เสียงที่อัดเอง' : esc(Say.v.name.replace(/^Microsoft |Online.*$/g, '').trim())})` : '🔇 คอมเครื่องนี้ไม่มีเสียงภาษาไทย กดอัดเสียงเอง หรือเปิดลิงก์นี้ด้วย Microsoft Edge') + `<span class="vb">${ok ? '<button type="button" class="btn3 navy sm" id="tvt">ลองฟังเสียง</button>' : ''}<a class="btn3 ${ok ? 'navy' : 'pine'} sm" href="${pg}">อัดเสียงประกาศเอง</a></span>`;
+    const b = $('#tvt'); if (b) b.onclick = () => { Snd.unlock(); Say.now('บี, สิบสอง!', { pitch: 1.2, k: 'n12' }); };
+  },
   fit() { if (stage && role === 'tv') stage.shift = innerWidth > innerHeight ? .19 : 0; },
   full() { const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; try { const p = f && f.call(d); p && p.catch && p.catch(() => {}); } catch (e) {} },
   async awake() { try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (e) {} },
@@ -1261,7 +1334,7 @@ function go(r) {
   if (stage) { stage.mount(document.body); stage.rest(); } G = null; seenSeq = 0; firstState = true;
   document.title = r === 'admin' ? 'แอดมินบิงโก' : r === 'tv' ? 'จอทีวีบิงโก' : 'บิงโกลุ้นรางวัล';
   $$('#demo button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === r));
-  if (r === 'tv') TV.open(); else if (r === 'admin') A.open(); else { P.open(); if (DEMO && Demo.s.players.some(p => p.id === pid)) { P.name = store.get('name'); P.join(true); } }
+  if (r === 'tv') TV.open(); else if (r === 'admin') A.open(); else { P.open(); P.resume(); if (DEMO && Demo.s.players.some(p => p.id === pid)) { P.name = store.get('name'); P.join(true); } }
   poll();
 }
 const roundKey = () => { const m = location.href.match(/[?&]k=(\d{6})/); return P.key || (m ? m[1] : ''); };

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>อัดเสียงประกาศบิงโก</title>
+<meta name="theme-color" content="#0b1740">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;font-family:Mitr,'Noto Sans Thai',system-ui,sans-serif;color:#fff;line-height:1.45;background:#14235f;padding:22px 16px 60px}
+main{max-width:980px;margin:auto;display:grid;gap:20px}
+h1{margin:0;font-size:clamp(28px,5vw,44px);font-weight:700;color:#f7bf3b;text-shadow:0 3px 0 #7a4a06}h2{margin:0 0 6px;font-size:22px;font-weight:600}p{margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.b{font:inherit;font-weight:500;border:0;border-radius:15px;padding:12px 20px;cursor:pointer;color:#fff;background:#2c479f;box-shadow:0 5px 0 #0c1a4d;text-decoration:none;display:inline-block;font-size:17px}
+.b:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #0c1a4d}.b:disabled{opacity:.45;cursor:default}.b.g{background:linear-gradient(#ffe99c,#f7bf3b);color:#43260a;box-shadow:0 5px 0 #b97a10}.b.r{background:#b3202f;box-shadow:0 5px 0 #64101b}.b.s{font-size:15px;padding:8px 14px}:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.two{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.c{background:#0d1a4e;border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}.c p{color:#d0dbff;flex:1}
+#rec{background:linear-gradient(#8c1a28,#5c0d1b);border:3px solid #f7bf3b;border-radius:26px;padding:24px 18px;text-align:center;display:grid;gap:14px;justify-items:center}
+#w{font-size:clamp(38px,9vw,88px);font-weight:700;line-height:1.3;min-height:1.3em}#nx{color:#ffd7a8;font-size:18px}
+.m{width:min(420px,90%);height:16px;border-radius:99px;background:#33060f;overflow:hidden}.m i{display:block;height:100%;width:0;background:#f7bf3b;border-radius:99px}.m.hot i{background:#3ddc84}
+.row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.pg{height:12px;border-radius:99px;background:#0a1540;overflow:hidden}.pg i{display:block;height:100%;background:#3ddc84;transition:width .3s}
+#l{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}#l button{font:inherit;font-size:14px;border:0;border-radius:11px;padding:8px 6px;color:#aebce8;background:#0d1a4e;cursor:pointer;min-height:54px;line-height:1.3}#l button.on{background:#1d7a4c;color:#fff}#l button.cur{outline:3px solid #f7bf3b}
+textarea{width:100%;height:130px;border-radius:14px;border:0;padding:12px;font:inherit;font-size:15px}
+#t{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#fff;color:#1b2550;border-radius:14px;padding:12px 20px;box-shadow:0 8px 24px #0008;max-width:92vw;z-index:9}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1>อัดเสียงประกาศบิงโก</h1><a class="b g" href="../#tv">กลับไปจอทีวี</a></div>
+<div><p id="st">กำลังตรวจเสียงที่มี</p><div class="pg" style="margin-top:8px"><i id="pb" style="width:0"></i></div></div>
+<section id="rec" hidden><p id="nx"></p><div id="w"></div><div class="m" id="mt"><i></i></div><div class="row"><button class="b" id="sk">ข้าม</button><button class="b" id="bk">ย้อนคำก่อน</button><button class="b r" id="sp">หยุดอัด</button></div></section>
+<div class="two">
+<section class="c"><h2>วิธีที่ 1 พูดเอง</h2><p>คำจะขึ้นทีละคำ พูดจบแล้วเงียบสักครู่ ระบบตัดและไปคำถัดไปเอง ทั้งหมด 85 คำ หยุดพักแล้วมาอัดต่อได้</p><button class="b g" id="go">เริ่มอัดเสียง</button></section>
+<section class="c"><h2>วิธีที่ 2 ใช้ไฟล์เสียงไทย</h2><p>คัดลอกบทไปให้โปรแกรมอ่านเสียงไทยที่คุณใช้ ได้ไฟล์เดียวมาแล้วเลือกที่นี่ ระบบตัดแยก 85 คำให้</p><div class="row"><button class="b" id="cs">คัดลอกบท</button><label class="b g" for="f">เลือกไฟล์เสียง</label><input type="file" id="f" accept="audio/*,video/mp4"></div></section>
+</div>
+<textarea id="sc" readonly hidden aria-label="บทสำหรับสร้างเสียง"></textarea>
+<section><h2>คำทั้งหมด</h2><p style="color:#d0dbff;margin-bottom:12px">สีเขียวคืออัดแล้ว แตะเพื่อฟัง แตะซ้ำระหว่างเล่นเพื่ออัดใหม่เฉพาะคำนั้น</p><div id="l"></div></section>
+<section class="c"><h2>ใช้กับเครื่องอื่น</h2><p>เสียงเก็บอยู่ในเบราว์เซอร์ของเครื่องนี้เท่านั้น ถ้าจะใช้คอมเครื่องอื่นหรืออีกเบราว์เซอร์ ให้บันทึกไฟล์แล้วนำไปเปิดที่เครื่องนั้น</p><div class="row"><button class="b s" id="ex">บันทึกไฟล์เสียงชุดนี้</button><label class="b s" for="im">เปิดไฟล์เสียงชุดเดิม</label><input type="file" id="im" accept=".bingovoice"><button class="b s r" id="cl">ลบเสียงทั้งหมด</button></div></section>
+</main>
+<div id="t" role="status" hidden></div>
+<script>
+const $ = s => document.querySelector(s), T = ['', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'];
+const num = n => { const t = Math.floor(n / 10), u = n % 10; return (t ? (t === 1 ? '' : t === 2 ? 'ยี่' : T[t]) + 'สิบ' : '') + (u ? (t && u === 1 ? 'เอ็ด' : T[u]) : ''); };
+const LT = ['บี', 'ไอ', 'เอ็น', 'จี', 'โอ'];
+const W = [...Array.from({ length: 75 }, (_, i) => ['n' + (i + 1), LT[Math.floor(i / 15)] + ' ' + num(i + 1), 'BINGO'[Math.floor(i / 15)] + ' ' + (i + 1)]), ['pre', 'เลขที่ออก คือ'], ['c3', 'สาม'], ['c2', 'สอง'], ['c1', 'หนึ่ง'], ['go', 'เริ่มเกม!'], ['s1', 'วงล้อหมุนแล้ว มาลุ้นกัน'], ['s2', 'เลขต่อไป จะเป็นของใคร'], ['s3', 'เตรียมตัวให้ดี มาแล้ว'], ['s4', 'หมุนไป ลุ้นไปด้วยกัน'], ['win', 'บิงโก! ขอแสดงความยินดีกับผู้ชนะ']];
+let have = {}, ctx, tm, playing = null, R = null;
+const toast = (m, ms = 4500) => { const t = $('#t'); t.textContent = m; t.hidden = false; clearTimeout(tm); tm = setTimeout(() => t.hidden = true, ms); };
+const open = () => new Promise((y, x) => { const q = indexedDB.open('bingo-voice', 1); q.onupgradeneeded = () => q.result.createObjectStore('c'); q.onsuccess = () => y(q.result); q.onerror = () => x(q.error); });
+let DB; const db = async (mode, f) => { DB = DB || await open(); return new Promise((y, x) => { const tx = DB.transaction('c', mode), r = f(tx.objectStore('c')); tx.oncomplete = () => y(r && r.result); tx.onerror = () => x(tx.error); tx.onabort = () => x(tx.error); }); };
+const audio = () => { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; };
+function ui() {
+  const n = W.filter(w => have[w[0]]).length, nn = W.slice(0, 75).filter(w => have[w[0]]).length; $('#pb').style.width = n / W.length * 100 + '%';
+  $('#st').textContent = !n ? 'ยังไม่มีเสียงในเครื่องนี้' : nn < 75 ? `อัดแล้ว ${n} จาก ${W.length} คำ เลขต้องครบ 75 ตัวก่อน จอทีวีจึงจะใช้เสียงนี้แทนเสียงเครื่องทั้งหมด` : n < W.length ? `เลขครบ 75 ตัวแล้ว ใช้ได้เลย เหลือบทพากย์อีก ${W.length - n} ประโยค` : 'ครบทุกคำแล้ว พร้อมใช้บนจอทีวี';
+  $('#go').textContent = n && n < W.length ? 'อัดต่อจากที่ค้าง' : n ? 'อัดใหม่ทั้งหมด' : 'เริ่มอัดเสียง'; $('#ex').disabled = $('#cl').disabled = !n;
+  document.querySelectorAll('#l button').forEach((b, i) => { b.classList.toggle('on', !!have[W[i][0]]); b.classList.toggle('cur', !!R && R.i === i); });
+}
+$('#l').innerHTML = W.map((w, i) => `<button data-i="${i}">${w[2] ? `<b>${w[2]}</b><br>` : ''}${w[1]}</button>`).join('');
+$('#l').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i, k = W[i][0]; if (R) { R.i = i; R.reset(); show(); return; } if (!have[k] || playing === i) { stopPlay(); start(i, true); return; } play(i); };
+let src; const stopPlay = () => { try { src && src.stop(); } catch (e) {} playing = null; };
+function play(i) { stopPlay(); const v = have[W[i][0]], c = audio(), p = new Int16Array(v.pcm), b = c.createBuffer(1, p.length, v.sr), d = b.getChannelData(0); for (let j = 0; j < p.length; j++) d[j] = p[j] / 32768; src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); const me = src; src.onended = () => { if (src === me) playing = null; }; src.start(); playing = i; }
+// ตัดหัวท้าย ปรับความดังให้เท่ากัน แล้วเก็บ
+async function save(k, f, sr) { const st = Math.max(1, Math.round(sr / 24000)), n = Math.floor(f.length / st), o = new Int16Array(n); let p = 0; for (const x of f) p = Math.max(p, Math.abs(x)); const g = Math.min(12, .92 / (p || 1)), fd = Math.round(sr / st * .012); for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < st; j++) s += f[i * st + j]; o[i] = Math.max(-1, Math.min(1, s / st * g * Math.min(1, i / fd, (n - i) / fd))) * 32767; } const v = { pcm: o.buffer, sr: sr / st }; await db('readwrite', s => s.put(v, k)); have[k] = v; }
+function show() { const w = W[R.i]; $('#w').textContent = w[1]; const nx = W[R.i + 1]; $('#nx').textContent = `คำที่ ${R.i + 1} จาก ${W.length}` + (nx && !R.one ? `, ต่อไป: ${nx[1]}` : ''); ui(); }
+async function start(i, one) {
+  let ms; try { ms = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } }); } catch (e) { toast('เปิดไมโครโฟนไม่ได้ กดอนุญาตไมโครโฟนที่แถบที่อยู่เว็บ แล้วลองใหม่', 7000); return; }
+  const c = audio(), s = c.createMediaStreamSource(ms), p = c.createScriptProcessor(2048, 1, 1), z = c.createGain(); z.gain.value = 0; s.connect(p); p.connect(z).connect(c.destination);
+  const sr = c.sampleRate, sec = 2048 / sr; R = { i, one, floor: .004, buf: [], pre: [], talk: 0, quiet: 0, cool: .5, reset() { this.buf = []; this.pre = []; this.talk = this.quiet = 0; this.cool = .35; }, end() { p.onaudioprocess = null; p.disconnect(); s.disconnect(); ms.getTracks().forEach(t => t.stop()); R = null; $('#rec').hidden = true; ui(); } };
+  $('#rec').hidden = false; $('#rec').scrollIntoView({ behavior: 'smooth', block: 'center' }); show();
+  p.onaudioprocess = e => {
+    const d = new Float32Array(e.inputBuffer.getChannelData(0)); let q = 0; for (const x of d) q += x * x; q = Math.sqrt(q / d.length); const hot = q > Math.max(.012, R.floor * 3.2), m = $('#mt'); m.classList.toggle('hot', hot); m.firstChild.style.width = Math.min(100, q * 420) + '%';
+    if (!hot && !R.talk) R.floor += (q - R.floor) * .06; if (R.cool > 0) { R.cool -= sec; return; }
+    if (!R.talk && !hot) { R.pre.push(d); if (R.pre.length > 4) R.pre.shift(); return; }
+    if (!R.talk) R.buf = [...R.pre]; R.buf.push(d); if (hot) { R.talk += sec; R.quiet = 0; } else R.quiet += sec;
+    if (R.quiet > .62 || R.buf.length * sec > 7) { const drop = Math.floor((R.quiet - .12) / sec), a = R.buf.slice(0, R.buf.length - Math.max(0, drop)), ok = R.talk > .14, k = W[R.i][0]; R.reset(); if (!ok) return; const f = new Float32Array(a.length * 2048); a.forEach((x, j) => f.set(x, j * 2048));
+      save(k, f, sr).then(() => { if (!R) return; if (R.one || R.i >= W.length - 1) { const last = R.one ? R.i : -1; R.end(); toast('บันทึกแล้ว'); if (last >= 0) play(last); } else { R.i++; show(); } }).catch(() => toast('พื้นที่เก็บเสียงเต็มหรือถูกปิดไว้ในเบราว์เซอร์นี้', 7000)); }
+  };
+}
+$('#go').onclick = () => { if (R) return; stopPlay(); const f = W.findIndex(w => !have[w[0]]); start(f < 0 ? 0 : f, false); };
+$('#sp').onclick = () => R && R.end(); $('#sk').onclick = () => { if (!R) return; if (R.i >= W.length - 1) return R.end(); R.i++; R.reset(); show(); }; $('#bk').onclick = () => { if (R && R.i) { R.i--; R.reset(); show(); } };
+// บทสำหรับโปรแกรมอ่านเสียง เว้นบรรทัดให้มีช่วงเงียบ
+$('#sc').value = W.map(w => w[1].replace('!', '')).join('.\n\n') + '.';
+$('#cs').onclick = async () => { $('#sc').hidden = false; $('#sc').select(); try { await navigator.clipboard.writeText($('#sc').value); toast('คัดลอกบทแล้ว นำไปวางในโปรแกรมอ่านเสียง ให้เว้นเงียบระหว่างบรรทัดอย่างน้อย 1 วินาที', 8000); } catch (e) { toast('เลือกข้อความในกล่องแล้วกด Ctrl+C'); } };
+function split(d, sr, gap) { const h = Math.round(sr * .01), n = Math.floor(d.length / h), e = new Float32Array(n); for (let i = 0; i < n; i++) { let q = 0; for (let j = 0; j < h; j++) q += d[i * h + j] ** 2; e[i] = Math.sqrt(q / h); } const so = [...e].sort((a, b) => a - b), th = Math.max(so[Math.floor(n * .1)] * 3, so[Math.floor(n * .95)] * .06, .002), out = []; let s = -1, l = -1; for (let i = 0; i < n; i++) if (e[i] > th) { if (s >= 0 && i - l > gap) { out.push([s, l]); s = -1; } if (s < 0) s = i; l = i; } if (s >= 0) out.push([s, l]); return out.filter(x => x[1] - x[0] > 12).map(x => [Math.max(0, x[0] - 5) * h, Math.min(n, x[1] + 12) * h]); }
+$('#f').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; toast('กำลังตัดเสียง', 60000); let b; try { const a = await f.arrayBuffer(); b = await new Promise((y, x) => audio().decodeAudioData(a, y, x)); } catch (x) { toast('เปิดไฟล์เสียงนี้ไม่ได้ ใช้ MP3, WAV หรือ M4A', 6000); return; }
+  const d = b.getChannelData(0); let best = null; for (let g = 28; g <= 160; g += 4) { const s = split(d, b.sampleRate, g); if (s.length === W.length || (s.length === 75 && (!best || best.length !== W.length))) best = s; if (s.length === W.length) break; }
+  if (!best) { const c = [35, 60, 90].map(g => split(d, b.sampleRate, g).length); toast(`ตัดได้ประมาณ ${c[1]} ช่วง แต่ต้องได้ ${W.length} (หรือ 75 ถ้ามีแต่เลข) ให้เว้นเงียบระหว่างคำนานขึ้น แล้วสร้างไฟล์ใหม่`, 12000); return; }
+  try { for (let i = 0; i < best.length; i++) await save(W[i][0], d.slice(best[i][0], best[i][1]), b.sampleRate); ui(); toast(`ตัดเสียงครบ ${best.length} คำแล้ว แตะฟังตัวแรกกับตัวสุดท้ายว่าตรงกับคำ`, 9000); } catch (x) { toast('เก็บเสียงไม่สำเร็จ พื้นที่ในเบราว์เซอร์อาจเต็ม', 6000); } };
+// ไฟล์สำรอง: หัวเป็น JSON ตามด้วยข้อมูลเสียง
+$('#ex').onclick = () => { const ks = W.map(w => w[0]).filter(k => have[k]), h = new TextEncoder().encode(JSON.stringify(ks.map(k => [k, have[k].sr, have[k].pcm.byteLength]))), l = new Uint32Array([0x31564742, h.length]); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([l, h, ...ks.map(k => have[k].pcm)])); a.download = 'bingo.bingovoice'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+$('#im').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const b = await f.arrayBuffer(), l = new Uint32Array(b.slice(0, 8)); if (l[0] !== 0x31564742) throw 0; const L = JSON.parse(new TextDecoder().decode(b.slice(8, 8 + l[1]))); let o = 8 + l[1]; for (const [k, sr, n] of L) { if (W.some(w => w[0] === k)) { const v = { sr, pcm: b.slice(o, o + n) }; await db('readwrite', s => s.put(v, k)); have[k] = v; } o += n; } ui(); toast('นำเสียงเข้าเครื่องนี้แล้ว'); } catch (x) { toast('ไฟล์นี้ไม่ใช่ไฟล์เสียงประกาศบิงโก'); } };
+let sure = 0; $('#cl').onclick = async e => { if (Date.now() - sure > 4000) { sure = Date.now(); e.target.textContent = 'กดอีกครั้งเพื่อลบ'; setTimeout(() => $('#cl').textContent = 'ลบเสียงทั้งหมด', 4000); return; } await db('readwrite', s => s.clear()); have = {}; ui(); toast('ลบแล้ว'); };
+(async () => { try { for (const w of W) { const v = await db('readonly', s => s.get(w[0])); if (v) have[w[0]] = v; } } catch (e) { toast('เบราว์เซอร์นี้ปิดการเก็บข้อมูล เปิดในหน้าต่างปกติ ไม่ใช่โหมดไม่ระบุตัวตน', 9000); } ui(); })();
+</script>
+</body>
+</html>
