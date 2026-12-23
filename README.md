@@ -46,3 +46,15 @@ Google Sheet ที่ใช้: [PPE](https://docs.google.com/spreadsheets/d/1L
 
 ## แก้ไขโจทย์ในโค้ด
 แก้ในไฟล์ `ic-darts/index.html` ที่ตัวแปร `GERMS`, `PPE_PHASES`, `DISEASE_PPE`, `QUIZ_BANK`, `HW_PHASES`, `WASTE_Q`, `MOMENT_Q`, `PREC_Q` และรายชื่อหน่วยงานที่ `CONFIG.UNITS`
+
+---
+
+# 🎱 บิงโกลุ้นรางวัล 3D
+
+| หน้า | ลิงก์ |
+|---|---|
+| ผู้เล่น | https://mickkiezz2130-lab.github.io/mickkiezz-github.io/bingo/ |
+| แอดมิน | https://mickkiezz2130-lab.github.io/mickkiezz-github.io/bingo/#admin |
+| จอทีวี | https://mickkiezz2130-lab.github.io/mickkiezz-github.io/bingo/#tv |
+
+ต้องใส่ลิงก์เว็บแอป Apps Script (ลงท้าย `/exec`) ที่บรรทัด `API_URL` ใน `bingo/index.html` ก่อนใช้งานจริง ถ้าเว้นว่างจะเป็นโหมดทดลอง
