@@ -53,8 +53,9 @@ Google Sheet ที่ใช้: [PPE](https://docs.google.com/spreadsheets/d/1L
 
 | หน้า | ลิงก์ |
 |---|---|
+| **รวมลิงก์** | https://mickkiezz2130-lab.github.io/mickkiezz-github.io/bingo/links/ |
 | ผู้เล่น | https://mickkiezz2130-lab.github.io/mickkiezz-github.io/bingo/ |
 | แอดมิน | https://mickkiezz2130-lab.github.io/mickkiezz-github.io/bingo/#admin |
 | จอทีวี | https://mickkiezz2130-lab.github.io/mickkiezz-github.io/bingo/#tv |
 
-ต้องใส่ลิงก์เว็บแอป Apps Script (ลงท้าย `/exec`) ที่บรรทัด `API_URL` ใน `bingo/index.html` ก่อนใช้งานจริง ถ้าเว้นว่างจะเป็นโหมดทดลอง
+เชื่อมกับ Google Sheet แล้ว ถ้าย้ายไปใช้ชีทอื่น ให้เปลี่ยน `API_URL` ใน `bingo/index.html` และ `API` ใน `bingo/links/index.html`
