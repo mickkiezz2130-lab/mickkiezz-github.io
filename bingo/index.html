@@ -270,6 +270,32 @@ body.demo #lobby{padding-top:50px}body.demo #lobby .gap{height:calc(63dvh - 114p
 @media(max-width:600px){.hny{font-size:17vw}#winner .medal{font-size:26vw}.seg[data-seg=style] button{font-size:14px;padding:9px 3px}}
 @media(prefers-reduced-motion:reduce){.hny i{animation:none}}
 body:has(#winner:not([hidden])) #fx{z-index:59;background:radial-gradient(circle,#0b1740d9,#050b26f2)}
+/* ---------- รางวัล ---------- */
+.pic{width:var(--ps,104px);aspect-ratio:1;border-radius:22%;flex:none;display:grid;place-items:center;overflow:hidden;position:relative;background:radial-gradient(circle at 50% 38%,#fff 0,#ffeaa6 45%,#f7bf3b 100%);border:calc(var(--ps,104px)*.035) solid #ffe08a;box-shadow:0 calc(var(--ps,104px)*.06) 0 var(--goldD),0 calc(var(--ps,104px)*.12) calc(var(--ps,104px)*.16) #0007}
+.pic img{width:100%;height:100%;object-fit:cover;display:block;background:#fff}
+.pic .em{font-size:calc(var(--ps,104px)*.6);line-height:1;filter:drop-shadow(0 .06em .05em #0005)}
+.note{width:92%;display:grid;justify-items:center;line-height:1}.note span{font-size:calc(var(--ps,104px)*.44)}.note b{font-size:calc(var(--ps,104px)*.21);font-weight:700;color:#0c4429;background:#fff;border-radius:9em;padding:.12em .5em;margin-top:-.15em;box-shadow:0 .1em .2em #0004}
+.prize{display:grid;grid-template-columns:auto 1fr;gap:14px 16px;align-items:center;background:linear-gradient(#1d7a4c,#0f5132);border:3px solid var(--gold);border-radius:24px;padding:14px;box-shadow:0 8px 0 -2px #07331e,0 18px 26px #0008;color:#fff}
+.prize .pt{min-width:0;line-height:1.25}.prize .pt span{font-size:15px;color:#d6f7e4;display:block}.prize .pt b{font-size:22px;font-weight:600;overflow-wrap:anywhere;display:block}.prize .pt strong{font-size:31px;font-weight:700;color:#ffe08a;display:block;line-height:1.15}
+.nx{grid-column:1/-1}.barp{height:12px;border-radius:9em;background:#06291a;overflow:hidden;box-shadow:inset 0 2px 4px #0008}.barp i{display:block;height:100%;border-radius:9em;background:linear-gradient(#ffe99c,var(--gold));transition:width .6s}.nx p{font-size:15px;margin-top:7px;color:#d6f7e4}.nx p b{color:#ffe08a;font-weight:500}
+#play .nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.mrow{display:flex;align-items:center;justify-content:center;gap:min(4vw,40px)}#winner .pic{--ps:min(27vw,25vh);animation:pop .7s .5s backwards cubic-bezier(.2,1.5,.4,1)}
+.wp{font-size:clamp(23px,3.6vw,58px);font-weight:600;color:#43260a;background:linear-gradient(#ffe99c,var(--gold));border-radius:9em;padding:.2em 1em;box-shadow:0 .14em 0 var(--goldD),0 .3em .5em #0008;max-width:94vw}
+#winner .medal{font-size:min(15vw,14.7vh)}
+.tvp{position:absolute;left:2.2em;top:10.2em;font-size:1em;grid-template-columns:auto 1fr;gap:.6em .8em;padding:.7em;border-width:.2em;border-radius:1.4em;width:17em}.tvp .pic{--ps:5.2em}.tvp .pt span{font-size:1em}.tvp .pt b{font-size:1.3em}.tvp .pt strong{font-size:1.55em}
+.lob .tvp{top:auto;bottom:2.4em;width:15.6em;grid-template-columns:1fr;justify-items:center;text-align:center;padding:1em}.lob .tvp .pic{--ps:9.6em}.lob .tvp .pt span{font-size:1.25em}.lob .tvp .pt b{font-size:1.55em}.lob .tvp .pt strong{font-size:2.2em}.lob .tvp .nx{width:100%}.tvp .nx p{font-size:1.15em}
+@media(orientation:portrait){.lob .tvp{bottom:calc(54vh + 5em);width:14em}.lob .tvp .pic{--ps:7em}}
+.sm{font-size:15px!important;padding:8px 14px!important;border-radius:12px!important;display:inline-block}
+.gd{color:var(--gold);font-weight:500}.pzs{display:grid;gap:10px;margin-top:10px}
+.pzr{display:grid;grid-template-columns:auto 1fr;gap:13px;align-items:center;background:#0a1540;border-radius:16px;padding:11px;border:2px solid transparent}.pzr.cur{border-color:var(--gold)}.pzr .pic{--ps:70px}.pd{min-width:0;line-height:1.35}.pd b{font-weight:500;font-size:16px;display:block;overflow-wrap:anywhere}.pd span{font-size:14px;color:#b9c8f5}.pd div{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}.pd div button,.pd em{font-size:14px;font-style:normal;background:#24398a;border-radius:9px;padding:6px 12px}.pd em{background:linear-gradient(#ffe08a,var(--gold));color:#43260a;font-weight:500}
+#modal{overflow:auto}.pf{text-align:left!important;gap:13px}.pf label{font-size:15px;display:grid;gap:5px}.pf .field{font-size:17px;padding:10px 12px}.pf .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.phr{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}.phr .pic{--ps:96px}.phr>div:last-child{display:grid;gap:11px;justify-items:start}.phr label.btn3{display:inline-block;cursor:pointer}#pf0{position:absolute;width:1px;height:1px;opacity:0}#pf0:focus-visible~*{outline:none}
+.ics{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}.ics button{font-size:24px;padding:5px 0;border-radius:11px;background:#fff3d8;box-shadow:0 3px 0 #b79c6b}.ics button[aria-pressed=true]{background:var(--gold);box-shadow:0 3px 0 var(--goldD),0 0 0 3px #fff}
+.hist div{flex-wrap:wrap}.hist .hp{flex-basis:100%;color:var(--gold)}
+.panel .tvp{position:static;width:100%;grid-template-columns:auto 1fr;padding:.55em .9em;gap:0 1em;box-shadow:0 .25em 0 #07331e}.panel .tvp .pic{--ps:4.6em}.panel .tvp .pt{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.6em}.panel .tvp .pt span{flex-basis:100%;font-size:1.1em}.panel .tvp .pt b{font-size:1.75em}.panel .tvp .pt strong{font-size:2.1em}
+.panel #tpz:empty{display:none}
+.t75{grid-template-rows:minmax(0,1.35fr) repeat(15,minmax(0,1fr))}.t75 i{min-height:0}
+.panel:has(.tvp){gap:.7em}.panel:has(.tvp) .t75{gap:.28em .5em}.panel:has(.tvp) .t75 i{font-size:1.62em}.panel:has(.tvp) .t75 .h{font-size:2.5em}
 </style>
 </head>
 <body>
@@ -781,7 +807,7 @@ const Fx = {
 const DEMO = !API_URL;
 async function call(a, d = {}) {
   if (DEMO) { await wait(60); return Demo.api({ a, ...d }); }
-  const read = a === 'state' && !d.t, url = read ? `${API_URL}?${new URLSearchParams({ a, ...d, _: Date.now() })}` : API_URL;
+  const read = (a === 'state' && !d.t) || a === 'img', url = read ? `${API_URL}?${new URLSearchParams({ a, ...d, _: Date.now() })}` : API_URL;
   const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 25000);
   try { const r = await fetch(url, read ? { signal: ac.signal } : { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ a, ...d }), signal: ac.signal }); return JSON.parse(await r.text()); }
   finally { clearTimeout(tm); }
@@ -791,14 +817,15 @@ async function safe(a, d) { try { return await call(a, d); } catch (e) { return 
 
 /* โหมดทดลอง: จำลองระบบหลังบ้านในเครื่อง มีผู้เล่นสมมติ ใช้เมื่อยังไม่ได้ใส่ API_URL */
 const Demo = {
-  s: { round: 1, called: [], seq: 0, revealAt: 0, spinMs: 0, winner: null, players: [], rx: [], fx: null, hist: [], settings: { title: 'บิงโกลุ้นรางวัล', greet: 'Happy New Year 2027', style: 'mix', spin: 8, theme: 'xmas', music: true, vol: 70, voice: true, hint: false, late: false, autoplay: true, rescan: true, showqr: true }, code: '482913', kv: 0, ban: [] },
+  s: { round: 1, called: [], seq: 0, revealAt: 0, spinMs: 0, winner: null, players: [], rx: [], fx: null, hist: [], settings: { title: 'บิงโกลุ้นรางวัล', greet: 'Happy New Year 2027', style: 'mix', spin: 8, theme: 'xmas', music: true, vol: 70, voice: true, hint: false, late: false, autoplay: true, rescan: true, showqr: true, showprize: true }, code: '482913', kv: 0, ban: [], force: '', lock: null, imgs: {}, prizes: [{ id: 'd1', round: 0, min: 0, type: 'money', name: 'เงินรางวัล', amount: 500, icon: '💵', iv: '' }, { id: 'd2', round: 0, min: 8, type: 'item', name: 'หม้อหุงข้าวไฟฟ้า', amount: 0, icon: '🍚', iv: '' }, { id: 'd3', round: 0, min: 15, type: 'money', name: 'เงินรางวัล', amount: 2000, icon: '💵', iv: '' }] },
+  prize() { const s = this.s, by = x => s.prizes.find(p => p.id === x); if (s.force && by(s.force)) return { cur: by(s.force), next: null }; if (s.started && s.lock) return { cur: s.lock, next: null }; let c = s.prizes.filter(p => p.round === s.round); if (!c.length) c = s.prizes.filter(p => !p.round); c.sort((a, b) => a.min - b.min); return { cur: c.filter(p => p.min <= s.players.length).pop() || null, next: c.find(p => p.min > s.players.length) || null }; },
   names: ['สมหญิง 👩', 'พี่ต้อม 🧙', 'น้ำฝน 🐰', 'อ๊อด 🐯', 'ก้อย 🐱', 'ครูแดง 👵', 'บอล 🦁', 'มิ้นท์ 🦄', 'เจมส์ 🤖', 'ปุ๊ก 🐻', 'นิด 👧', 'ต้น 🐸', 'แพรว 🧝', 'โอ๊ต 👽', 'ฟ้า 🐶', 'หนุ่ม 🦸', 'จอย 🐷', 'บี 🐙'],
   deal() { const c = []; for (let k = 0; k < 5; k++) { const p = Array.from({ length: 15 }, (_, i) => k * 15 + i + 1); for (let i = 14; i; i--) { const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; } c.push(p); } return Array.from({ length: 25 }, (_, i) => i === 12 ? 0 : c[i % 5][Math.floor(i / 5)]); },
   miss(card, called) { const h = new Set([0, ...called]); return Math.min(...LINES.map(l => l.filter(i => !h.has(card[i])).length)); },
   start() { const add = () => { const s = this.s; if (!s.started && s.players.filter(p => p.bot).length < this.names.length) { const free = this.names.filter(n => !s.players.some(p => p.bot && p.name === n.split(' ')[0])), [name, avatar] = free[0].split(' '); s.players.push({ id: 'bot' + name, name, avatar, card: this.deal(), bot: 1 }); } setTimeout(add, 700 + Math.random() * 1500); }; add();
     setInterval(() => { const s = this.s; if (!s.called.length || s.winner || Date.now() < s.revealAt + 7000) return; const w = s.players.find(p => p.bot && !this.miss(p.card, s.called)); if (w) this.win(w); else if (Math.random() < .5) s.rx.push([Math.random(), ['🎉', '👏', '😂', '😱', '🙏', '❤️'][Math.floor(Math.random() * 6)], s.players[0].name]); s.rx = s.rx.slice(-12); }, 1600); },
-  win(p) { const s = this.s; s.winner = { id: p.id, name: p.name, avatar: p.avatar, count: s.called.length }; s.hist.unshift({ at: Date.now(), round: s.round, name: p.name, avatar: p.avatar, count: s.called.length, players: s.players.length }); },
-  pub(r) { const s = this.s, near = s.winner || s.called.length < 3 ? [] : s.players.filter(p => this.miss(p.card, s.called) === 1); const o = { ok: true, now: Date.now(), round: s.round, started: !!(s.started || s.called.length), names: s.players.slice(-70).map(p => [p.name, p.avatar]), called: [...s.called], seq: s.seq, revealAt: s.revealAt, spinMs: s.spinMs, count: s.players.length, near: near.length, kv: s.kv, winner: s.winner && { ...s.winner }, settings: { ...s.settings } }; if (r) Object.assign(o, { code: s.code, players: s.players.map(p => [p.name, p.avatar]), nearList: near.map(p => [p.name, p.avatar]), rx: [...s.rx], fx: s.fx }); return o; },
+  win(p) { const s = this.s; s.winner = { id: p.id, name: p.name, avatar: p.avatar, count: s.called.length }; s.hist.unshift({ prize: prizeText(this.prize().cur), at: Date.now(), round: s.round, name: p.name, avatar: p.avatar, count: s.called.length, players: s.players.length }); },
+  pub(r) { const s = this.s, sp = s.settings.showprize || r === 'admin' || (r && role === 'admin'), near = s.winner || s.called.length < 3 ? [] : s.players.filter(p => this.miss(p.card, s.called) === 1); const o = { ok: true, now: Date.now(), round: s.round, started: !!(s.started || s.called.length), names: s.players.slice(-70).map(p => [p.name, p.avatar]), called: [...s.called], seq: s.seq, revealAt: s.revealAt, spinMs: s.spinMs, count: s.players.length, near: near.length, kv: s.kv, winner: s.winner && { ...s.winner }, settings: { ...s.settings }, prize: sp ? this.prize().cur : null, next: sp ? this.prize().next : null }; if (r) Object.assign(o, { prizes: s.prizes.map(p => ({ ...p })), forced: !!s.force, code: s.code, players: s.players.map(p => [p.name, p.avatar]), nearList: near.map(p => [p.name, p.avatar]), rx: [...s.rx], fx: s.fx }); return o; },
   api(q) {
     const s = this.s, me = s.players.find(p => p.id === q.id);
     switch (q.a) {
@@ -807,9 +834,13 @@ const Demo = {
       case 'claim': { if (s.winner) return s.winner.id === q.id ? { ok: true, success: true } : { ok: true, success: false, over: true, message: 'มีผู้ชนะแล้วคือ ' + s.winner.name }; if (!me || this.miss(me.card, s.called)) return { ok: true, success: false, message: 'ยังไม่ครบแถว' }; this.win(me); return { ok: true, success: true, count: s.called.length }; }
       case 'react': s.rx.push([Math.random(), q.e, q.name]); return { ok: true };
       case 'login': return q.pin === '123456' ? { ok: true, t: 'demo' } : { ok: false, message: 'รหัสไม่ถูกต้อง (โหมดทดลองใช้ 123456)' };
-      case 'start': if (!s.started) { s.started = 1; s.revealAt = Date.now() + 4200; } return { ok: true, state: this.pub(1) };
+      case 'img': return { ok: true, img: s.imgs[q.id.split('~')[0]] || '' };
+      case 'psave': { const p = q.p, o = s.prizes.find(x => x.id === p.id) || { id: 'n' + Date.now(), iv: '' }; if (p.type === 'money' ? !p.amount : !p.name) return { ok: false, message: p.type === 'money' ? 'ใส่จำนวนเงินรางวัล' : 'ใส่ชื่อของรางวัล' }; Object.assign(o, { type: p.type, name: p.name || 'เงินรางวัล', amount: p.amount, round: p.round, min: p.min, icon: p.icon }); if (p.img) { s.imgs[o.id] = p.img; o.iv = 'v' + Date.now(); } else if (p.noimg) o.iv = ''; if (!s.prizes.includes(o)) s.prizes.push(o); return { ok: true, state: this.pub(1) }; }
+      case 'pdel': s.prizes = s.prizes.filter(x => x.id !== q.id); if (s.force === q.id) s.force = ''; return { ok: true, state: this.pub(1) };
+      case 'puse': s.force = q.id; if (!q.id && s.started) { const t = s.started; s.started = 0; s.lock = this.prize().cur; s.started = t; } return { ok: true, state: this.pub(1) };
+      case 'start': if (!s.started) { s.lock = this.prize().cur; s.started = 1; s.revealAt = Date.now() + 4200; } return { ok: true, state: this.pub(1) };
       case 'draw': { if (s.winner) return { ok: false, message: 'เกมจบแล้ว กดเริ่มเกมใหม่' }; if (Date.now() < s.revealAt) return { ok: false, busy: true, message: 'วงล้อกำลังหมุน' }; const l = Array.from({ length: 75 }, (_, i) => i + 1).filter(n => !s.called.includes(n)); if (!l.length) return { ok: false, message: 'เลขหมดแล้ว' }; s.called.push(l[Math.floor(Math.random() * l.length)]); s.seq++; s.spinMs = s.settings.spin * 1000; s.revealAt = Date.now() + 600 + s.spinMs; return { ok: true, state: this.pub(1) }; }
-      case 'new': Object.assign(s, { round: s.round + 1, started: 0, called: [], revealAt: 0, winner: null, rx: [], fx: null, players: [], ban: [] }); if (s.settings.rescan) s.code = String(Math.floor(1e5 + Math.random() * 9e5)); return { ok: true, state: this.pub(1) };
+      case 'new': Object.assign(s, { round: s.round + 1, started: 0, called: [], revealAt: 0, winner: null, rx: [], fx: null, players: [], ban: [], force: '', lock: null }); if (s.settings.rescan) s.code = String(Math.floor(1e5 + Math.random() * 9e5)); return { ok: true, state: this.pub(1) };
       case 'set': Object.assign(s.settings, q.s); return { ok: true, state: this.pub(1) };
       case 'code': s.code = String(Math.floor(1e5 + Math.random() * 9e5)); return { ok: true, state: this.pub(1) };
       case 'kick': { const p = s.players.find(p => p.name === q.n); if (p) { s.players = s.players.filter(x => x !== p); s.ban.push(p.id); s.kv++; if (p.bot) this.names = this.names.filter(n => n.split(' ')[0] !== p.name); } return { ok: true, state: this.pub(1) }; }
@@ -893,11 +924,24 @@ function startSpin(n, dur) {
 }
 function endSpin() { document.body.classList.remove('spin'); $('#spinUI').hidden = true; }
 function celebrate(w, mine) {
-  const el = $('#winner'); const gt = G && G.settings.greet || ''; let gi = 0; el.innerHTML = `${gt ? `<div class="hny" aria-label="${esc(gt)}">${gt.split(' ').map(w => `<span>${[...w].map(ch => `<i style="--i:${gi++}">${esc(ch)}</i>`).join('')}</span>`).join(' ')}</div>` : ''}<h2>${mine ? 'ยินดีด้วย คุณคือผู้ชนะ!' : 'ขอแสดงความยินดีกับผู้ชนะ'}</h2><div class="medal">${esc(w.avatar || '🏆')}</div><div class="logo who">${esc(w.name)}</div><p>บิงโกใน ${w.count || G.called.length} ตัวเลข${mine ? '<br>กรุณาติดต่อรับรางวัล' : ', รับรางวัลได้เลย'}</p>`;
+  const el = $('#winner'); const gt = G && G.settings.greet || ''; let gi = 0; el.innerHTML = `${gt ? `<div class="hny" aria-label="${esc(gt)}">${gt.split(' ').map(w => `<span>${[...w].map(ch => `<i style="--i:${gi++}">${esc(ch)}</i>`).join('')}</span>`).join(' ')}</div>` : ''}<h2>${mine ? 'ยินดีด้วย คุณคือผู้ชนะ!' : 'ขอแสดงความยินดีกับผู้ชนะ'}</h2><div class="mrow"><div class="medal">${esc(w.avatar || '🏆')}</div>${G && G.prize && G.settings.showprize ? prizePic(G.prize) : ''}</div><div class="logo who">${esc(w.name)}</div>${G && G.prize && G.settings.showprize ? `<div class="wp">รับ ${esc(prizeText(G.prize))}</div>` : ''}<p>บิงโกใน ${w.count || G.called.length} ตัวเลข${mine ? '<br>กรุณาติดต่อรับรางวัล' : ''}</p>`; loadPics(el);
   el.hidden = false; Fx.party(mine ? 25000 : 60000); if (role !== 'admin') { Snd.force = 'newyear'; Snd.party = role === 'player' || Snd.wantMusic; Snd.pos = null; } Snd.spinning = true; Snd.win(); setTimeout(() => Snd.spinning = spinning, 5000); if (mine && navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 1000]);
 }
 function playFx(n) { if (n === 'confetti') { Fx.confetti(260); Snd.near(); } else if (n === 'firework') { Fx.party(6000); Snd.hit(); } else Snd[n] && Snd[n](); }
 function fly(e, name) { if ($$('.fly').length > 14) return; const d = document.createElement('div'); d.className = 'fly'; d.innerHTML = `${esc(e)}<small>${esc(name)}</small>`; d.style.left = 4 + Math.random() * 50 + 'vw'; d.style.bottom = '-4vh'; document.body.append(d); setTimeout(() => d.remove(), 4200); }
+
+/* ===================== รางวัล ===================== */
+const baht = n => Number(n || 0).toLocaleString('en-US');
+const prizeText = p => !p ? '' : p.type === 'money' ? `${p.name} ${baht(p.amount)} บาท` : p.name;
+const Img = { m: {}, async get(p) { // โหลดรูปครั้งเดียวต่อรุ่น แล้วจำไว้ในเครื่อง
+  const k = p.id + '~' + p.iv; if (this.m[k]) return this.m[k];
+  return this.m[k] = (async () => { const c = store.get('img'); if (c && c.k === k) return c.v; if (role === 'player') await wait(Math.random() * 1500); for (let i = 0; i < 4; i++) { const r = await safe('img', { id: k }); if (r.ok) { if (role === 'player' && r.img) store.set('img', { k, v: r.img }); return r.img; } await wait(1500 * (i + 1)); } delete this.m[k]; return ''; })();
+} };
+const prizePic = p => `<div class="pic ${p.type}" ${p.iv ? `data-img="${esc(p.id)}~${esc(p.iv)}"` : ''}>${p.type === 'money' && !p.iv ? `<div class="note"><span>${esc(p.icon)}</span><b>${baht(p.amount)}</b></div>` : `<span class="em">${esc(p.icon)}</span>`}</div>`;
+function loadPics(root) { (root || document).querySelectorAll('[data-img]').forEach(async e => { if (e.dataset.done) return; e.dataset.done = 1; const [id, iv] = e.dataset.img.split('~'), v = await Img.get({ id, iv }); if (v && /^data:image\//.test(v)) { const i = new Image(); i.alt = ''; i.src = v; e.replaceChildren(i); e.classList.add('has'); } }); }
+const prizeCard = (s, tv) => { const p = s.prize, n = s.next, need = n ? n.min - s.count : 0; if (!p && !n) return ''; const w = n ? Math.max(4, Math.min(100, (s.count - (p ? p.min : 0)) / Math.max(1, n.min - (p ? p.min : 0)) * 100)) : 0;
+  return `<div class="prize ${tv ? 'tvp' : ''}">${p ? `${prizePic(p)}<div class="pt"><span>รางวัลรอบที่ ${s.round}</span><b>${esc(p.name)}</b>${p.type === 'money' ? `<strong>${baht(p.amount)} บาท</strong>` : ''}</div>` : `<div class="pt"><span>รางวัลรอบที่ ${s.round}</span><b>รอผู้เล่นครบก่อน</b></div>`}${n ? `<div class="nx"><div class="barp"><i style="width:${w}%"></i></div><p>อีก <b>${need}</b> คน รางวัล${p ? 'เพิ่มเป็น' : 'จะเป็น'} <b>${esc(prizeText(n))}</b></p></div>` : ''}</div>`; };
+function putPrize(sel, s, tv) { const e = $(sel); if (!e) return; const h = prizeCard(s, tv); if (e._h === h) return; e._h = h; e.innerHTML = h; loadPics(e); }
 
 /* ===================== วิธีเล่นและแบบบิงโก ===================== */
 const mini = (hit, cls = '') => `<div class="mini ${cls}">${'BINGO'.split('').map(l => `<u class="c${l}">${l}</u>`).join('')}${Array.from({ length: 25 }, (_, i) => `<i class="${i === 12 ? 'free ' : ''}${hit.includes(i) ? 'on ' : ''}c${'BINGO'[i % 5]}">${i === 12 ? '★' : hit.includes(i) ? '✔' : ''}</i>`).join('')}</div>`;
@@ -949,13 +993,13 @@ const P = {
     $('#winner').hidden = true;
     $('#app').innerHTML = `<div id="lobby"><div class="bar"><div class="me">${esc(this.av)}</div><div class="nm"><b>${esc(this.waiting ? this.name : this.shown)}</b><span>${this.waiting ? 'รอรอบถัดไป' : 'ชื่อของคุณอยู่บนต้นแล้ว'}</span></div><button class="btn3 navy ico" id="mute" aria-label="เปิดปิดเสียง">${Snd.on ? '🔊' : '🔇'}</button></div><div class="gap"></div>
     <div class="sum"><div class="n"><b id="lc">-</b><span>ผู้เล่นทั้งหมด</span></div><div class="w"><strong>${this.waiting ? 'รอบนี้เริ่มไปแล้ว' : 'รอแอดมินกดเริ่มเล่น'}<i></i><i></i><i></i></strong><p>${this.waiting ? 'รอรอบหน้า พอแอดมินเปิดรอบใหม่ หน้านี้จะบอกให้เข้าเล่น' : 'เปิดหน้านี้ค้างไว้ การ์ดบิงโกจะขึ้นเองทันทีที่เริ่ม'}</p></div></div>
-    ${howTo()}<footer><b>@2025 ระบบเล่นเกมส์บิงโก</b><br>พัฒนาระบบโดย นางสาวมนัสกานต์ ภูมิศักดิ์ศิริกุล<br>พยาบาลวิชาชีพชำนาญการ ICN BRH</footer></div>`;
+    <div id="lp"></div>${howTo()}<footer><b>@2025 ระบบเล่นเกมส์บิงโก</b><br>พัฒนาระบบโดย นางสาวมนัสกานต์ ภูมิศักดิ์ศิริกุล<br>พยาบาลวิชาชีพชำนาญการ ICN BRH</footer></div>`;
     scrollTo(0, 0); $('#mute').onclick = e => { Snd.on = !Snd.on; Snd.level(); e.currentTarget.textContent = Snd.on ? '🔊' : '🔇'; };
     if (stage) { stage.shift = 0; stage.mount(document.body); stage.play(true); } TV.awake(); treeView(); demoCard();
   },
   board() {
     this.sh = null; scrollTo(0, 0);
-    $('#app').innerHTML = `<div id="play"><div class="bar"><div class="me">${esc(this.av)}</div><div class="nm"><b>${esc(this.shown)}</b><span>รอบที่ ${this.round}, ผู้ชนะ 1 คน</span></div><div class="pill" title="ผู้เล่นรอบนี้">👥 <b id="pc">-</b> คน</div><button class="btn3 navy ico" id="mute" aria-label="เปิดปิดเสียง">${Snd.on ? '🔊' : '🔇'}</button></div>
+    $('#app').innerHTML = `<div id="play"><div class="bar"><div class="me">${esc(this.av)}</div><div class="nm"><b>${esc(this.shown)}</b><span id="pz">รอบที่ ${this.round}, ผู้ชนะ 1 คน</span></div><div class="pill" title="ผู้เล่นรอบนี้">👥 <b id="pc">-</b> คน</div><button class="btn3 navy ico" id="mute" aria-label="เปิดปิดเสียง">${Snd.on ? '🔊' : '🔇'}</button></div>
     <div class="now"><div id="nb"></div><div class="txt"><p>เลขที่ออก</p><strong id="st">เลขแรกกำลังมา</strong><div class="prev" id="pv"></div></div></div>
     <div class="trayWrap"><div class="tray"><div class="grid">${'BINGO'.split('').map((l, i) => `<div class="hd c${l}">${l}<small>${i * 15 + 1}-${i * 15 + 15}</small></div>`).join('')}${this.card.map((n, i) => `<button class="cell deal c${'BINGO'[i % 5]}${this.marks.includes(i) ? ' on' : ''}" data-i="${i}" aria-label="${n || 'ฟรี'}"><span class="key"><span class="fr">${n || '★'}</span><span class="bk"><i>${n ? esc(this.av) : '⭐'}</i><em>${n || 'ฟรี'}</em></span></span></button>`).join('')}</div></div></div>
     <div id="msg" aria-live="polite"></div><button class="btn3 navy autoB" id="ap" hidden><i>🤖</i><span>เล่นอัตโนมัติ<small id="aps"></small></span><em id="ape"></em></button><div class="rx">${['🎉', '👏', '😂', '😱', '🙏', '❤️'].map(e => `<button class="btn3 navy" aria-label="ส่ง ${e} ขึ้นจอ">${e}</button>`).join('')}</div>
@@ -1005,12 +1049,12 @@ const P = {
   render(old) {
     const s = G; if (this.kv !== undefined && s.kv > this.kv && (this.card || this.waiting) && s.round === (old ? old.round : 0)) { this.kv = s.kv; this.recheck(); } this.kv = s.kv; if ($('#jc') && !this.note) $('#jc').textContent = s.count ? `ตอนนี้มีผู้เล่นรอแล้ว ${s.count} คน` : 'มาเป็นคนแรกของรอบนี้';
     if ((this.card || this.waiting) && s.round !== (this.card ? this.round : old ? old.round : s.round)) { this.card = null; this.waiting = false; setTimeout(() => this.join(true), DEMO ? 100 : Math.random() * Math.min(20000, 300 + (old ? old.count : 0) * 60)); return; }
-    if ($('#lc')) $('#lc').textContent = s.count;
+    if ($('#lc')) { $('#lc').textContent = s.count; if (!this.waiting) putPrize('#lp', s); }
     if (this.card && !this.waiting && s.started && $('#lobby') && !this.cding) { // แอดมินกดเริ่มแล้ว
       if (s.called.length) this.board(); else { this.cding = true; countdown().then(ok => { this.cding = false; if (ok && this.card && role === 'player') { this.board(); this.render(); treeView(); } }); return; }
     }
     if (!this.card || !$('#play')) return;
-    const c = s.called, n = c[c.length - 1]; $('#pc').textContent = s.count;
+    const c = s.called, n = c[c.length - 1]; $('#pc').textContent = s.count; $('#pz').textContent = s.prize ? 'ลุ้น ' + prizeText(s.prize) : `รอบที่ ${s.round}, ผู้ชนะ 1 คน`;
     if (this.sh !== c.join() + this.round) { this.sh = c.join() + this.round; $('#nb').innerHTML = n ? ballHTML(n, 'big pop') : ''; $('#pv').innerHTML = c.slice(-6, -1).reverse().map(x => ballHTML(x)).join(''); }
     $('#st').textContent = s.winner ? 'ผู้ชนะ: ' + s.winner.name : n ? `${LET(n)} ${n}  (ตัวที่ ${c.length})` : 'เลขแรกกำลังมา';
     $$('.cell').forEach((el, i) => el.classList.toggle('hint', !!s.settings.hint && !s.winner && c.includes(this.card[i]) && !this.marks.includes(i)));
@@ -1018,6 +1062,13 @@ const P = {
   }
 };
 addEventListener('resize', () => { clearTimeout(P.rz); P.rz = setTimeout(() => { if (role === 'player' && P.card && stage && stage.card && $('.tray') && $('.tray').offsetWidth !== stage.card.W) P.mk3d(); }, 200); });
+
+// ย่อรูปในเครื่องก่อนส่ง ให้เก็บในชีทได้และโหลดเร็ว
+async function shrink(file) {
+  const u = URL.createObjectURL(file), i = new Image(); try { await new Promise((a, b) => { i.onload = a; i.onerror = b; i.src = u; }); } finally { setTimeout(() => URL.revokeObjectURL(u), 1000); }
+  for (let side = 560, q = .84; side > 120; side *= .86, q = Math.max(.6, q - .05)) { const k = Math.min(1, side / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(i.naturalWidth * k)); c.height = Math.max(1, Math.round(i.naturalHeight * k)); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0, c.width, c.height); const d = c.toDataURL('image/jpeg', q); if (d.length < 48000) return d; }
+  throw 0;
+}
 
 /* ===================== หน้าแอดมิน ===================== */
 const A = {
@@ -1038,6 +1089,7 @@ const A = {
       <div class="box"><h3>เลขที่ออกแล้ว</h3><div class="b75">${Array.from({ length: 75 }, (_, i) => `<i class="c${LET(i + 1)}" data-n="${i + 1}">${i + 1}</i>`).join('')}</div></div>
       <div class="row"><button class="btn3 pine" id="new">เริ่มเกมใหม่</button><button class="btn3 navy" id="otv">เปิดจอทีวี</button></div>
     </div><div class="col">
+      <div class="box"><h3>รางวัล<button class="btn3 gold sm" id="pad">เพิ่มรางวัล</button></h3><div class="set" style="margin-bottom:12px">${sw('showprize', 'แสดงรางวัลให้ผู้เล่นเห็น', 'ปิดไว้ หรือยังไม่ใส่รางวัล ก็เริ่มเกมได้')}</div><div id="pcur"></div><div class="pzs" id="pzs"></div></div>
       <div class="box"><h3>QR เข้าเล่นรอบนี้</h3><div class="aq"><div class="qr" id="aqr"></div><div class="aqt"><span class="muted">รหัสรอบ</span><b id="acode">-</b><button class="btn3 navy" id="cp">คัดลอกลิงก์</button><button class="btn3 navy" id="nc">เปลี่ยน QR ใหม่</button></div></div><div class="set" style="margin-top:14px">${sw('rescan', 'เปลี่ยน QR ทุกรอบ', 'ผู้เล่นต้องสแกนใหม่ QR รอบเก่าใช้ไม่ได้')}${sw('showqr', 'แสดง QR บนจอทีวี', 'ปิดไว้ถ้าจะให้สแกนเฉพาะคนที่ลงทะเบียนกับแอดมิน')}</div></div>
       <div class="box"><h3>เอฟเฟกต์ขึ้นจอทีวี</h3><div class="fxs">${[['drum', '🥁', 'กลองรัว'], ['clap', '👏', 'ปรบมือ'], ['horn', '📯', 'แตร'], ['laugh', '🤣', 'เสียงฮา'], ['confetti', '🎊', 'สายรุ้ง'], ['firework', '🎆', 'พลุ']].map(f => `<button class="btn3 navy" data-fx="${f[0]}"><span>${f[1]}</span>${f[2]}</button>`).join('')}</div></div>
       <div class="box"><h3>เพลงและวงล้อ</h3><div class="set"><div class="seg" data-seg="theme">${[['xmas', 'คริสต์มาส'], ['party', 'ปาร์ตี้ปีใหม่'], ['thrill', 'ลุ้นระทึก']].map(x => `<button data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
@@ -1053,6 +1105,9 @@ const A = {
     $('#draw').onclick = () => this.draw(); $('#new').onclick = () => this.fresh();
     $('#otv').onclick = () => { if (DEMO) go('tv'); else window.open(location.href.split('#')[0] + '#tv', '_blank'); };
     $('#out').onclick = () => { this.auto = false; this.t = null; store.set('adm', null); this.login(); };
+    $('#pad').onclick = () => this.prizeForm();
+    $('#pzs').onclick = async e => { const b = e.target.closest('button'); if (!b) return; const p = (G.prizes || []).find(x => x.id === b.dataset.id); if (b.dataset.do === 'auto') { const r = await this.cmd('puse', { id: '' }); if (r.ok) toast('กลับไปเลือกตามจำนวนคนแล้ว'); return; } if (!p) return;
+      if (b.dataset.do === 'use') { const r = await this.cmd('puse', { id: p.id }); if (r.ok) toast('ใช้รางวัลนี้ในรอบนี้แล้ว'); } else if (b.dataset.do === 'edit') this.prizeForm(p); else if (await ask('ลบรางวัลนี้?', prizeText(p), 'ลบรางวัล')) { const r = await this.cmd('pdel', { id: p.id }); if (r.ok) toast('ลบแล้ว'); } };
     $('#nc').onclick = async () => { if (!await ask('เปลี่ยน QR ใหม่?', 'คนที่เข้าแล้วเล่นต่อได้ แต่ QR เดิมจะใช้เข้าใหม่ไม่ได้', 'เปลี่ยน QR')) return; const r = await this.cmd('code'); if (r.ok) toast('เปลี่ยน QR แล้ว'); };
     $('#cp').onclick = async () => { const u = joinURL(G ? G.code : ''); try { await navigator.clipboard.writeText(u); toast('คัดลอกลิงก์แล้ว', 1500); } catch (e) { toast(u, 9000); } };
     $('#pl').onclick = async e => { const b = e.target.closest('button'); if (!b) return; if (!await ask(`นำ ${b.dataset.p} ออก?`, 'คนนี้จะเล่นรอบนี้ต่อไม่ได้ แต่เข้ารอบหน้าได้', 'นำออก')) return; const r = await this.cmd('kick', { n: b.dataset.p }); if (r.ok) toast('นำออกแล้ว'); };
@@ -1061,9 +1116,28 @@ const A = {
     $$('[data-fx]').forEach(b => b.onclick = async () => { const r = await this.cmd('fx', { n: b.dataset.fx }); if (r.ok) toast('ส่งขึ้นจอทีวีแล้ว', 1200); });
     $$('[data-seg] button').forEach(b => b.onclick = () => { const k = b.parentNode.dataset.seg; this.save({ [k]: k === 'spin' ? +b.dataset.v : b.dataset.v }); });
     $$('input[data-k]').forEach(i => i.onchange = () => this.save({ [i.dataset.k]: i.type === 'checkbox' ? i.checked : i.type === 'range' ? +i.value : i.value.trim() }));
-    this.hk = this.pk = this.sk = this.qk = null; if (G) this.render(); this.hist(); treeView();
+    this.hk = this.pk = this.sk = this.qk = this.zk = null; if (G) this.render(); this.hist(); treeView();
   },
   gap: 10,
+  prizeForm(p) {
+    const v = p || { type: 'money', name: '', amount: '', round: 0, min: 0, icon: '💵', iv: '' }, m = $('#modal'); let type = v.type, icon = v.icon, img = null, noimg = false;
+    const IC = { money: ['💵', '💰', '🪙', '🧧'], item: ['🎁', '📺', '🧊', '❄️', '🍚', '☕', '🔌', '📱', '🎧', '💻', '🚲', '🧺'] };
+    m.innerHTML = `<form class="sheet pf" role="dialog" aria-modal="true"><h2>${p ? 'แก้ไขรางวัล' : 'เพิ่มรางวัล'}</h2>
+      <div class="seg" id="pt"><button type="button" data-v="money">เงินรางวัล</button><button type="button" data-v="item">ของรางวัล</button></div>
+      <label id="fa">จำนวนเงิน (บาท)<input class="field" id="pa" type="number" inputmode="numeric" min="1" max="99999999" value="${v.amount || ''}"></label>
+      <label id="fn"><span></span><input class="field" id="pn" maxlength="40" value="${esc(v.type === 'money' && v.name === 'เงินรางวัล' ? '' : v.name)}"></label>
+      <div class="two"><label>ใช้กับรอบที่<input class="field" id="pr" type="number" inputmode="numeric" min="0" max="999" placeholder="ทุกรอบ" value="${v.round || ''}"></label><label>ผู้เล่นตั้งแต่ (คน)<input class="field" id="pm" type="number" inputmode="numeric" min="0" max="5000" placeholder="กี่คนก็ได้" value="${v.min || ''}"></label></div>
+      <div class="phr"><div id="pv0"></div><div><label class="btn3 navy sm" for="pf0">เลือกหรือถ่ายรูป</label><input type="file" id="pf0" accept="image/*"><button type="button" class="btn3 navy sm" id="px">ไม่ใช้รูป</button></div></div>
+      <div class="ics" id="pi"></div><button class="btn3 gold">บันทึกรางวัล</button><button type="button" class="btn3 navy" id="pc0">ยกเลิก</button></form>`;
+    m.hidden = false; const q = x => m.querySelector(x);
+    const draw = () => { m.querySelectorAll('#pt button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === type)); q('#fa').hidden = type !== 'money'; q('#fn span').textContent = type === 'money' ? 'ข้อความ (ไม่ใส่ก็ได้)' : 'ชื่อของรางวัล'; q('#pn').placeholder = type === 'money' ? 'เงินรางวัล' : 'เช่น พัดลมตั้งพื้น 16 นิ้ว'; if (!IC[type].includes(icon)) icon = IC[type][0]; q('#pi').innerHTML = IC[type].map(i => `<button type="button" aria-label="ไอคอน ${i}" aria-pressed="${i === icon}">${i}</button>`).join('');
+      const has = img || (v.iv && !noimg); q('#px').hidden = !has; q('#pi').hidden = !!has; q('#pv0').innerHTML = img ? `<div class="pic has"><img alt="" src="${img}"></div>` : prizePic({ ...v, type, icon, amount: q('#pa').value, iv: noimg ? '' : v.iv }); loadPics(q('#pv0')); };
+    q('#pt').onclick = e => { const b = e.target.closest('button'); if (b) { type = b.dataset.v; draw(); } }; q('#pi').onclick = e => { const b = e.target.closest('button'); if (b) { icon = b.textContent; draw(); } }; q('#pa').oninput = draw;
+    q('#px').onclick = () => { img = null; noimg = true; draw(); }; q('#pc0').onclick = () => m.hidden = true;
+    q('#pf0').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { img = await shrink(f); noimg = false; draw(); } catch (x) { toast('เปิดรูปนี้ไม่ได้ ลองใช้รูป JPG หรือ PNG', 5000); } };
+    m.firstChild.onsubmit = async e => { e.preventDefault(); const b = q('.btn3.gold'); b.disabled = true; b.textContent = 'กำลังบันทึก'; const r = await this.cmd('psave', { p: { id: p ? p.id : '', type, name: q('#pn').value.trim(), amount: +q('#pa').value || 0, round: +q('#pr').value || 0, min: +q('#pm').value || 0, icon, img: img || '', noimg } }); if (r.ok) { m.hidden = true; toast('บันทึกรางวัลแล้ว'); } else { b.disabled = false; b.textContent = 'บันทึกรางวัล'; } };
+    draw();
+  },
   async cmd(a, d) { const t0 = Date.now(), r = await safe(a, { t: this.t, ...d }); if (r.auth) { this.t = null; this.auto = false; store.set('adm', null); this.login(); } if (!r.ok && !r.busy) toast(r.message, 5000); if (r.state) take(r.state, t0); return r; },
   async save(s) { if (G) { G.settings = { ...G.settings, ...s }; this.sk = null; this.setUI(); } this.dirty = Date.now(); const r = await this.cmd('set', { s }); this.dirty = 0; if (r.ok) toast('บันทึกแล้ว', 1000); },
   async start() {
@@ -1081,12 +1155,15 @@ const A = {
   },
   btn() { const b = $('#draw'); if (!b || !G) return; const end = G.winner || G.called.length >= 75; const cd = G.started && !G.called.length && now() < G.revealAt; if (cd) { clearTimeout(this.ct); this.ct = setTimeout(() => this.btn(), G.revealAt - now() + 50); } b.disabled = this.wait || spinning || cd || !!end; b.classList.toggle('pine', !G.started); b.textContent = !G.started ? (this.wait ? 'กำลังเริ่ม' : `เริ่มเล่น (${G.count} คน)`) : cd ? 'นับถอยหลัง' : G.winner ? 'จบรอบแล้ว' : end ? 'เลขหมดแล้ว' : spinning ? 'วงล้อกำลังหมุน' : 'สุ่มตัวเลข'; },
   setUI() { const s = G.settings, k = JSON.stringify(s); if (k === this.sk) return; this.sk = k; $$('[data-seg]').forEach(g => [...g.children].forEach(b => b.setAttribute('aria-pressed', String(s[g.dataset.seg]) === b.dataset.v))); $$('input[data-k]').forEach(i => { if (i === document.activeElement && i.type !== 'checkbox') return; if (i.type === 'checkbox') i.checked = !!s[i.dataset.k]; else i.value = s[i.dataset.k]; }); },
-  async hist() { const r = await this.cmd('history'); const h = $('#hi'); if (!h || !r.ok) return; h.innerHTML = r.rows.length ? r.rows.map(x => `<div><b>${esc(x.avatar)} ${esc(x.name)}</b><span>รอบ ${x.round}</span><span>${x.count} เลข</span><span>${x.players} คน</span></div>`).join('') : '<p class="muted">ยังไม่มีผู้ชนะ พอมีคนบิงโกชื่อจะขึ้นที่นี่</p>'; },
+  async hist() { const r = await this.cmd('history'); const h = $('#hi'); if (!h || !r.ok) return; h.innerHTML = r.rows.length ? r.rows.map(x => `<div><b>${esc(x.avatar)} ${esc(x.name)}</b><span>รอบ ${x.round}</span><span>${x.count} เลข</span><span>${x.players} คน</span>${x.prize ? `<span class="hp">${esc(x.prize)}</span>` : ''}</div>`).join('') : '<p class="muted">ยังไม่มีผู้ชนะ พอมีคนบิงโกชื่อจะขึ้นที่นี่</p>'; },
   render(old) {
     if (!$('#admin')) return; const s = G, c = s.called; $('#s1').textContent = s.round; $('#s2').textContent = s.count; $('#s3').textContent = c.length; $('#s4').textContent = s.winner ? '-' : s.near;
     $$('.b75 i').forEach(i => { const n = +i.dataset.n; i.classList.toggle('on', c.includes(n)); i.classList.toggle('last', n === c[c.length - 1]); });
     $('#acap').textContent = s.winner ? `🏆 ${s.winner.avatar} ${s.winner.name} ชนะรอบนี้` : c.length ? 'ล่าสุด ' + LET(c[c.length - 1]) + ' ' + c[c.length - 1] : s.started ? 'พร้อมแล้ว กดสุ่มตัวเลขได้เลย' : 'ห้องรอ ชื่อผู้เล่นแขวนบนต้นแล้ว';
     if (!this.dirty) this.setUI(); this.btn();
+    if (s.prizes) { const zk = JSON.stringify([s.prizes, s.prize, s.next, s.forced, s.count, s.started, !!s.winner]); if (zk !== this.zk) { this.zk = zk; const cur = s.prize && s.prize.id;
+      $('#pcur').innerHTML = s.prize ? `<p class="muted">รอบนี้ใช้: <b class="gd">${esc(prizeText(s.prize))}</b><br>${s.forced ? 'แอดมินเลือกเอง' : s.started ? 'ล็อกแล้วตั้งแต่เริ่มเล่น' : 'เลือกตามจำนวนคน'}${s.next && !s.started ? ` ครบ ${s.next.min} คนจะเปลี่ยนเป็น ${esc(prizeText(s.next))}` : ''}</p>` : `<p class="muted">${s.next ? `ต้องมีผู้เล่น ${s.next.min} คนขึ้นไป จึงจะได้ ${esc(prizeText(s.next))}` : 'ยังไม่มีรางวัลของรอบนี้ กดเพิ่มรางวัล'}</p>`;
+      $('#pzs').innerHTML = (s.forced && !s.winner ? '<button class="btn3 navy sm" data-do="auto">กลับไปเลือกตามจำนวนคน</button>' : '') + [...s.prizes].sort((a, b) => a.round - b.round || a.min - b.min).map(p => `<div class="pzr ${p.id === cur ? 'cur' : ''}">${prizePic(p)}<div class="pd"><b>${esc(prizeText(p))}</b><span>${p.round ? 'รอบที่ ' + p.round : 'ทุกรอบ'}, ${p.min ? 'ตั้งแต่ ' + p.min + ' คน' : 'กี่คนก็ได้'}</span><div>${p.id === cur ? '<em>กำลังใช้</em>' : s.winner ? '' : `<button data-do="use" data-id="${esc(p.id)}">ใช้รอบนี้</button>`}<button data-do="edit" data-id="${esc(p.id)}">แก้ไข</button><button data-do="del" data-id="${esc(p.id)}">ลบ</button></div></div></div>`).join(''); loadPics($('#pzs')); } }
     if (s.code && s.code + !!window.qrcode !== this.qk) { this.qk = s.code + !!window.qrcode; $('#acode').textContent = s.code; $('#aqr').innerHTML = qrSVG(joinURL(s.code)); }
     const pk = JSON.stringify([s.players, s.nearList]); if (s.players && pk !== this.pk) { this.pk = pk; const nr = new Set((s.nearList || []).map(x => x[0])); $('#pl').innerHTML = s.players.length ? [...s.players].sort((a, b) => nr.has(b[0]) - nr.has(a[0])).map(p => `<button class="${nr.has(p[0]) ? 'nr' : ''}" data-p="${esc(p[0])}">${esc(p[1])} ${esc(p[0])}</button>`).join('') : '<p class="muted">ยังไม่มีผู้เล่น ให้ทุกคนสแกน QR บนจอทีวี</p>'; }
     const w = s.winner ? s.round + s.winner.name : ''; if (w && w !== this.hk) { toast(`🏆 ${s.winner.name} บิงโกแล้ว`, 5000); Fx.confetti(); Snd.unlock(); this.hist(); } this.hk = w;
@@ -1097,7 +1174,7 @@ const A = {
 const TV = {
   open() {
     this.k = this.wk = this.ck = null; this.started = this.started || false;
-    $('#app').innerHTML = `<div id="tv"><div class="ttl"><div class="logo" id="tt"></div><p id="tr"></p></div><div class="st" id="ts"></div><div class="tvb"><button class="btn3 navy" id="fs" aria-label="เต็มจอ">⛶</button><button class="btn3 navy" id="tm" aria-label="เปิดปิดเสียง">${Snd.on ? '🔊' : '🔇'}</button></div><div class="recent" id="tl"></div><div class="panel"><div class="heads"><div><b id="tc">0</b><span>ผู้เล่น<br>รอบนี้</span></div><div class="hot"><b id="tn">0</b><span>ใกล้<br>บิงโก</span></div></div><div id="tb" style="flex:1;display:flex;flex-direction:column;min-height:0"></div></div>
+    $('#app').innerHTML = `<div id="tv"><div class="ttl"><div class="logo" id="tt"></div><p id="tr"></p></div><div id="tpz"></div><div class="st" id="ts"></div><div class="tvb"><button class="btn3 navy" id="fs" aria-label="เต็มจอ">⛶</button><button class="btn3 navy" id="tm" aria-label="เปิดปิดเสียง">${Snd.on ? '🔊' : '🔇'}</button></div><div class="recent" id="tl"></div><div class="panel"><div class="heads"><div><b id="tc">0</b><span>ผู้เล่น<br>รอบนี้</span></div><div class="hot"><b id="tn">0</b><span>ใกล้<br>บิงโก</span></div></div><div id="tb" style="flex:1;display:flex;flex-direction:column;min-height:0"></div></div>
     ${this.started ? '' : `<form id="tvGate">${token() || DEMO ? '' : '<input class="field" id="tpin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="รหัสแอดมิน" placeholder="รหัสแอดมิน">'}<button class="btn3 gold">เปิดจอทีวีเต็มจอพร้อมเสียง</button><p>ต่อคอมพิวเตอร์เข้ากับทีวี แล้วกดปุ่มนี้หนึ่งครั้ง</p></form>`}</div>`;
     if (stage) { stage.mount(document.body); this.fit(); stage.play(true); }
     const g = $('#tvGate'); if (g) g.onsubmit = async e => { e.preventDefault(); Snd.unlock(); this.full(); const i = $('#tpin'); if (i) { const r = await safe('login', { pin: i.value.trim() }); if (!r.ok) { toast(r.message, 5000); i.select(); return; } store.set('adm', r.t); poll(); } this.started = true; this.awake(); g.remove(); };
@@ -1112,7 +1189,7 @@ const TV = {
   render(old) {
     if (!$('#tv')) return; const s = G, c = s.called, L = c.length; $('#tt').textContent = s.settings.title; $('#tc').textContent = s.count; $('#tn').textContent = s.winner ? 0 : s.near;
     $('#tr').textContent = L ? `รอบที่ ${s.round}, ออกแล้ว ${L} จาก 75 เลข` : `รอบที่ ${s.round}, ผู้ชนะ 1 คน`;
-    const nl = s.nearList || []; const nt = s.winner ? '' : !s.started ? 'รอแอดมินกดเริ่มเล่น' : !L ? 'เตรียมการ์ดให้พร้อม เลขแรกกำลังมา' : nl.length ? 'อีกช่องเดียว: ' + nl.slice(0, 4).map(x => x[1] + ' ' + x[0]).join('  ') + (nl.length > 4 ? ` และอีก ${nl.length - 4} คน` : '') : ''; $('#ts').innerHTML = nt ? `<span>${esc(nt)}</span>` : '';
+    const nl = s.nearList || []; $('#tv').classList.toggle('lob', !L && !s.started); { const e = $('#tpz'), pl = L || s.started; if (pl !== (e.parentNode !== $('#tv'))) pl ? $('.heads').after(e) : $('#ts').before(e); } putPrize('#tpz', s.started || L ? { ...s, next: null } : s, true); const nt = s.winner ? '' : !s.started ? 'รอแอดมินกดเริ่มเล่น' : !L ? 'เตรียมการ์ดให้พร้อม เลขแรกกำลังมา' : nl.length ? 'อีกช่องเดียว: ' + nl.slice(0, 4).map(x => x[1] + ' ' + x[0]).join('  ') + (nl.length > 4 ? ` และอีก ${nl.length - 4} คน` : '') : ''; $('#ts').innerHTML = nt ? `<span>${esc(nt)}</span>` : '';
     const play = L || s.started, view = play ? 'b' : 'l' + s.code + s.settings.showqr + !!window.qrcode; if (old && !old.started && s.started && !L && s.round === old.round) countdown();
     if (view !== this.k) { this.k = view; this.ck = null; this.cn = 0; const o = ['<div class="t75">' + 'BINGO'.split('').map(l => `<i class="h">${l}</i>`).join('')]; for (let r = 0; r < 15; r++) for (let k = 0; k < 5; k++) { const n = k * 15 + r + 1; o.push(`<i class="c${LET(n)}" data-n="${n}">${n}</i>`); } $('#tb').innerHTML = play ? o.join('') + '</div>' : `<div class="lobby">${s.settings.showqr ? `<h2>สแกนเข้าเล่นรอบที่ ${s.round}</h2><div class="qr">${qrSVG(joinURL(s.code))}</div><div class="kc">รหัสรอบ <b>${s.code}</b></div>` : `<h2>รับ QR เข้าเล่นที่แอดมิน</h2><div class="tick">🎟️</div>`}<h2 class="h2b">แบบไหนเรียกว่าบิงโก</h2>${ways()}</div>`; }
     if (L) { const ck = c.join(); if (ck !== this.ck) { this.ck = ck; $$('.t75 i[data-n]').forEach(i => { const n = +i.dataset.n; i.classList.toggle('on', c.includes(n)); i.classList.toggle('last', n === c[L - 1]); }); $('#tl').innerHTML = c.slice(-6).reverse().map((n, i) => ballHTML(n, i ? '' : 'pop')).join(''); } }
