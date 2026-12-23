@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>อัดเสียงประกาศบิงโก</title>
+<title>อัดเสียงอ่านเลขบิงโก</title>
 <meta name="theme-color" content="#0b1740">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -29,12 +29,12 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 </head>
 <body>
 <main>
-<div class="top"><h1>อัดเสียงประกาศบิงโก</h1><a class="b g" href="../#tv">กลับไปจอทีวี</a></div>
+<div class="top"><h1>อัดเสียงอ่านเลขบิงโก</h1><a class="b g" href="../#tv">กลับไปจอทีวี</a></div>
 <div><p id="st">กำลังตรวจเสียงที่มี</p><div class="pg" style="margin-top:8px"><i id="pb" style="width:0"></i></div></div>
 <section id="rec" hidden><p id="nx"></p><div id="w"></div><div class="m" id="mt"><i></i></div><div class="row"><button class="b" id="sk">ข้าม</button><button class="b" id="bk">ย้อนคำก่อน</button><button class="b r" id="sp">หยุดอัด</button></div></section>
 <div class="two">
-<section class="c"><h2>วิธีที่ 1 พูดเอง</h2><p>คำจะขึ้นทีละคำ พูดจบแล้วเงียบสักครู่ ระบบตัดและไปคำถัดไปเอง ทั้งหมด 85 คำ หยุดพักแล้วมาอัดต่อได้</p><button class="b g" id="go">เริ่มอัดเสียง</button></section>
-<section class="c"><h2>วิธีที่ 2 ใช้ไฟล์เสียงไทย</h2><p>คัดลอกบทไปให้โปรแกรมอ่านเสียงไทยที่คุณใช้ ได้ไฟล์เดียวมาแล้วเลือกที่นี่ ระบบตัดแยก 85 คำให้</p><div class="row"><button class="b" id="cs">คัดลอกบท</button><label class="b g" for="f">เลือกไฟล์เสียง</label><input type="file" id="f" accept="audio/*,video/mp4"></div></section>
+<section class="c"><h2>วิธีที่ 1 พูดเอง</h2><p>คำจะขึ้นทีละคำ พูดจบแล้วเงียบสักครู่ ระบบตัดและไปคำถัดไปเอง ทั้งหมด 75 เลข หยุดพักแล้วมาอัดต่อได้</p><button class="b g" id="go">เริ่มอัดเสียง</button></section>
+<section class="c"><h2>วิธีที่ 2 ใช้ไฟล์เสียงไทย</h2><p>คัดลอกบทไปให้โปรแกรมอ่านเสียงไทยที่คุณใช้ ได้ไฟล์เดียวมาแล้วเลือกที่นี่ ระบบตัดแยก 75 เลขให้</p><div class="row"><button class="b" id="cs">คัดลอกบท</button><label class="b g" for="f">เลือกไฟล์เสียง</label><input type="file" id="f" accept="audio/*,video/mp4"></div></section>
 </div>
 <textarea id="sc" readonly hidden aria-label="บทสำหรับสร้างเสียง"></textarea>
 <section><h2>คำทั้งหมด</h2><p style="color:#d0dbff;margin-bottom:12px">สีเขียวคืออัดแล้ว แตะเพื่อฟัง แตะซ้ำระหว่างเล่นเพื่ออัดใหม่เฉพาะคำนั้น</p><div id="l"></div></section>
@@ -45,7 +45,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 const $ = s => document.querySelector(s), T = ['', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'];
 const num = n => { const t = Math.floor(n / 10), u = n % 10; return (t ? (t === 1 ? '' : t === 2 ? 'ยี่' : T[t]) + 'สิบ' : '') + (u ? (t && u === 1 ? 'เอ็ด' : T[u]) : ''); };
 const LT = ['บี', 'ไอ', 'เอ็น', 'จี', 'โอ'];
-const W = [...Array.from({ length: 75 }, (_, i) => ['n' + (i + 1), LT[Math.floor(i / 15)] + ' ' + num(i + 1), 'BINGO'[Math.floor(i / 15)] + ' ' + (i + 1)]), ['pre', 'เลขที่ออก คือ'], ['c3', 'สาม'], ['c2', 'สอง'], ['c1', 'หนึ่ง'], ['go', 'เริ่มเกม!'], ['s1', 'วงล้อหมุนแล้ว มาลุ้นกัน'], ['s2', 'เลขต่อไป จะเป็นของใคร'], ['s3', 'เตรียมตัวให้ดี มาแล้ว'], ['s4', 'หมุนไป ลุ้นไปด้วยกัน'], ['win', 'บิงโก! ขอแสดงความยินดีกับผู้ชนะ']];
+const W = [...Array.from({ length: 75 }, (_, i) => ['n' + (i + 1), LT[Math.floor(i / 15)] + ' ' + num(i + 1), 'BINGO'[Math.floor(i / 15)] + ' ' + (i + 1)])];
 let have = {}, ctx, tm, playing = null, R = null;
 const toast = (m, ms = 4500) => { const t = $('#t'); t.textContent = m; t.hidden = false; clearTimeout(tm); tm = setTimeout(() => t.hidden = true, ms); };
 const open = () => new Promise((y, x) => { const q = indexedDB.open('bingo-voice', 1); q.onupgradeneeded = () => q.result.createObjectStore('c'); q.onsuccess = () => y(q.result); q.onerror = () => x(q.error); });
@@ -53,7 +53,7 @@ let DB; const db = async (mode, f) => { DB = DB || await open(); return new Prom
 const audio = () => { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; };
 function ui() {
   const n = W.filter(w => have[w[0]]).length, nn = W.slice(0, 75).filter(w => have[w[0]]).length; $('#pb').style.width = n / W.length * 100 + '%';
-  $('#st').textContent = !n ? 'ยังไม่มีเสียงในเครื่องนี้' : nn < 75 ? `อัดแล้ว ${n} จาก ${W.length} คำ เลขต้องครบ 75 ตัวก่อน จอทีวีจึงจะใช้เสียงนี้แทนเสียงเครื่องทั้งหมด` : n < W.length ? `เลขครบ 75 ตัวแล้ว ใช้ได้เลย เหลือบทพากย์อีก ${W.length - n} ประโยค` : 'ครบทุกคำแล้ว พร้อมใช้บนจอทีวี';
+  $('#st').textContent = !n ? 'ยังไม่มีเสียงในเครื่องนี้' : nn < 75 ? `อัดแล้ว ${n} จาก ${W.length} คำ ครบ 75 เลขแล้วจอทีวีจะใช้เสียงนี้ทั้งหมด` : n < W.length ? `เลขครบ 75 ตัวแล้ว ใช้ได้เลย เหลือบทพากย์อีก ${W.length - n} ประโยค` : 'ครบ 75 เลขแล้ว พร้อมใช้บนจอทีวี';
   $('#go').textContent = n && n < W.length ? 'อัดต่อจากที่ค้าง' : n ? 'อัดใหม่ทั้งหมด' : 'เริ่มอัดเสียง'; $('#ex').disabled = $('#cl').disabled = !n;
   document.querySelectorAll('#l button').forEach((b, i) => { b.classList.toggle('on', !!have[W[i][0]]); b.classList.toggle('cur', !!R && R.i === i); });
 }
@@ -86,7 +86,7 @@ $('#cs').onclick = async () => { $('#sc').hidden = false; $('#sc').select(); try
 function split(d, sr, gap) { const h = Math.round(sr * .01), n = Math.floor(d.length / h), e = new Float32Array(n); for (let i = 0; i < n; i++) { let q = 0; for (let j = 0; j < h; j++) q += d[i * h + j] ** 2; e[i] = Math.sqrt(q / h); } const so = [...e].sort((a, b) => a - b), th = Math.max(so[Math.floor(n * .1)] * 3, so[Math.floor(n * .95)] * .06, .002), out = []; let s = -1, l = -1; for (let i = 0; i < n; i++) if (e[i] > th) { if (s >= 0 && i - l > gap) { out.push([s, l]); s = -1; } if (s < 0) s = i; l = i; } if (s >= 0) out.push([s, l]); return out.filter(x => x[1] - x[0] > 12).map(x => [Math.max(0, x[0] - 5) * h, Math.min(n, x[1] + 12) * h]); }
 $('#f').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; toast('กำลังตัดเสียง', 60000); let b; try { const a = await f.arrayBuffer(); b = await new Promise((y, x) => audio().decodeAudioData(a, y, x)); } catch (x) { toast('เปิดไฟล์เสียงนี้ไม่ได้ ใช้ MP3, WAV หรือ M4A', 6000); return; }
   const d = b.getChannelData(0); let best = null; for (let g = 28; g <= 160; g += 4) { const s = split(d, b.sampleRate, g); if (s.length === W.length || (s.length === 75 && (!best || best.length !== W.length))) best = s; if (s.length === W.length) break; }
-  if (!best) { const c = [35, 60, 90].map(g => split(d, b.sampleRate, g).length); toast(`ตัดได้ประมาณ ${c[1]} ช่วง แต่ต้องได้ ${W.length} (หรือ 75 ถ้ามีแต่เลข) ให้เว้นเงียบระหว่างคำนานขึ้น แล้วสร้างไฟล์ใหม่`, 12000); return; }
+  if (!best) { const c = [35, 60, 90].map(g => split(d, b.sampleRate, g).length); toast(`ตัดได้ประมาณ ${c[1]} ช่วง แต่ต้องได้ ${W.length} ให้เว้นเงียบระหว่างคำนานขึ้น แล้วสร้างไฟล์ใหม่`, 12000); return; }
   try { for (let i = 0; i < best.length; i++) await save(W[i][0], d.slice(best[i][0], best[i][1]), b.sampleRate); ui(); toast(`ตัดเสียงครบ ${best.length} คำแล้ว แตะฟังตัวแรกกับตัวสุดท้ายว่าตรงกับคำ`, 9000); } catch (x) { toast('เก็บเสียงไม่สำเร็จ พื้นที่ในเบราว์เซอร์อาจเต็ม', 6000); } };
 // ไฟล์สำรอง: หัวเป็น JSON ตามด้วยข้อมูลเสียง
 $('#ex').onclick = () => { const ks = W.map(w => w[0]).filter(k => have[k]), h = new TextEncoder().encode(JSON.stringify(ks.map(k => [k, have[k].sr, have[k].pcm.byteLength]))), l = new Uint32Array([0x31564742, h.length]); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([l, h, ...ks.map(k => have[k].pcm)])); a.download = 'bingo.bingovoice'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
