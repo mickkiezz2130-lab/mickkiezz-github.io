@@ -40,13 +40,15 @@ function out_(o){return ContentService.createTextOutput(typeof o==='string'?o:JS
 function doGet(e){return handle_(e.parameter||{})}
 function doPost(e){var a;try{a=JSON.parse(e.postData.contents)}catch(x){return out_(cErr('ข้อมูลไม่ถูกต้อง'))}return handle_(a)}
 function handle_(a){try{var c=cache_();
-  if(a.a==='poll'){var gk='g_'+String(a.id||'').replace(/\W/g,''),g=c.getAll(['pub','v','tk',gk]);if(!g.pub||!g.v||!g.tk){lock_(function(){put_(read_())});g=c.getAll(['pub','v','tk'])}
-    var tk=JSON.parse(g.tk),gone=false;if(a.id){if(tk[a.id]!==a.tk)gone=tk[a.id]===undefined?1:2;else if(a.m){var od=c.get('a_'+a.id),to=/^([hfdy]):(p\d+)$/.exec(String(a.e||''));if(to&&tk[to[2]]&&(!od||String(JSON.parse(od).s).split('_')[1]!==String(a.s).split('_')[1])){var L=JSON.parse(c.get('g_'+to[2])||'[]');L.push({f:a.id,e:to[1],s:Date.now()});c.put('g_'+to[2],JSON.stringify(L.slice(-12)),90)}c.put('a_'+a.id,JSON.stringify({x:+a.x||0,z:+a.z||0,m:String(a.m).slice(0,8),e:String(a.e||'').slice(0,12),s:String(a.s||'').slice(0,16)}),120)}}
-    var acts='';if(a.live){var ids=Object.keys(tk).map(function(i){return'a_'+i}),r=ids.length?c.getAll(ids):{};acts=',"A":{'+Object.keys(r).map(function(k){return JSON.stringify(k.slice(2))+':'+r[k]}).join(',')+'}'}
-    return out_('{"ok":true,"v":'+g.v+(gone?',"gone":'+gone:'')+(g[gk]&&!gone?',"G":'+g[gk]:'')+(String(a.v)===g.v?'':',"st":'+g.pub)+acts+'}')}
+  if(a.a==='poll'){var gk='g_'+String(a.id||'').replace(/\W/g,''),g=c.getAll(['pub','v','tk','hny',gk]);if(!g.pub||!g.v||!g.tk){lock_(function(){put_(read_())});g=c.getAll(['pub','v','tk','hny',gk])}
+    var tk=JSON.parse(g.tk),gone=false;if(a.id){if(tk[a.id]!==a.tk)gone=tk[a.id]===undefined?1:2;else if(a.m){var od=c.get('a_'+a.id),to=/^([a-z]\d?):(p\d+)$/.exec(String(a.e||''));if(to&&tk[to[2]]&&(!od||String(JSON.parse(od).s).split('_')[1]!==String(a.s).split('_')[1])){var L=JSON.parse(c.get('g_'+to[2])||'[]');L.push({f:a.id,e:to[1],s:Date.now()});c.put('g_'+to[2],JSON.stringify(L.slice(-12)),90)}c.put('a_'+a.id,JSON.stringify({x:+a.x||0,z:+a.z||0,m:String(a.m).slice(0,8),e:String(a.e||'').slice(0,12),s:String(a.s||'').slice(0,16),w:Math.max(0,Math.min(9999,+a.w||0))}),120)}}
+    var acts='',hn=+g.hny||0;if(a.live){var ids=Object.keys(tk).map(function(i){return'a_'+i}),r=ids.length?c.getAll(ids):{};acts=',"A":{'+Object.keys(r).map(function(k){return JSON.stringify(k.slice(2))+':'+r[k]}).join(',')+'}';
+      /* นับคำอวยพร สวัสดีปีใหม่ 2027 ของทุกคน (เก็บค่ามากสุดต่อคน จึงไม่ต้องล็อก) */
+      var hw=JSON.parse(c.get('hw')||'{}'),ch=0;Object.keys(r).forEach(function(k){var w=+JSON.parse(r[k]).w||0,i=k.slice(2);if(w>(hw[i]||0)){hw[i]=w;ch=1}});if(ch){hn=0;Object.keys(hw).forEach(function(i){hn+=hw[i]});c.put('hw',JSON.stringify(hw),21600);c.put('hny',String(hn),21600)}}
+    return out_('{"ok":true,"v":'+g.v+(gone?',"gone":'+gone:'')+(g[gk]&&!gone?',"G":'+g[gk]:'')+(String(a.v)===g.v?'':',"st":'+g.pub)+',"H":'+hn+acts+'}')}
   if(a.a==='ping')return out_({ok:true,app:'giftparty'});
   if(a.adm){var ck=String(a.pin||'').trim(),P=c.get('pin');if(!P){P=pin_();if(P)c.put('pin',P,60)}if(!P||ck!==P){Utilities.sleep(1200);return out_({ok:false,err:'PIN ไม่ถูกต้อง',pin:1})}
-    if(a.a==='list')return out_(coreAdmin(load_(),a));if(a.a==='login')return out_({ok:true});return out_(write_(function(db){return coreAdmin(db,a)}))}
+    if(a.a==='list')return out_(coreAdmin(load_(),a));if(a.a==='login')return out_({ok:true});if(a.a==='resetall')c.removeAll(['hw','hny']);return out_(write_(function(db){return coreAdmin(db,a)}))}
   return out_(write_(function(db){return coreUser(db,a)}))}catch(x){return out_(cErr('ระบบกำลังยุ่ง ลองอีกครั้ง ('+x.message+')'))}}
 
 /* ===== กติกากลางของระบบ (ใช้ชุดเดียวกันทั้งโหมดทดลองและ Google Sheet) ===== */
@@ -61,13 +63,13 @@ function cMine(db,id){for(var i=0;i<db.B.length;i++)if(db.B[i].o===id)return db.
 function cNum(db){var u={},f=[],i,top=90;db.B.forEach(function(b){u[b.k]=1});while(true){for(i=1;i<=top;i++)if(!u[i])f.push(i);if(f.length||top>=MAXP)break;top=MAXP}return f.length?f[Math.floor(Math.random()*f.length)]:0}
 function cBump(db){db.v++;return db}
 function cAddBox(db,o,on,ow,oc,d){var k=cNum(db);if(!k)return 0;db.B.push({k:k,o:o,on:on,ow:ow,oc:oc,d:d,by:'',t:0});return k}
-function cChar(db,want){var u={},i,f=[];db.P.forEach(function(p){u[p.c]=1});want=parseInt(want,10);if(want>=0&&want<CHARS&&(!u[want]||Object.keys(u).length>=CHARS))return want;if(want>=0&&want<CHARS)return -1;for(i=0;i<CHARS;i++)if(!u[i])f.push(i);return f.length?f[Math.floor(Math.random()*f.length)]:Math.floor(Math.random()*CHARS)}
+function cChar(db,want){var u={},i,f=[];db.P.forEach(function(p){u[p.c]=1});want=parseInt(want,10);if(want>=0&&want<CHARS)return want;for(i=0;i<CHARS;i++)if(!u[i])f.push(i);return f.length?f[Math.floor(Math.random()*f.length)]:Math.floor(Math.random()*CHARS)}
 function cNorm(s){return String(s||'').replace(/[\s.\-_()]/g,'').toLowerCase()}
 /* หาคนที่ลงไว้แล้ว: ชื่อเดียวกัน และหน่วยงานเดียวกัน (หรือฝั่งใดฝั่งหนึ่งไม่ได้ใส่) */
 function cDup(db,n,w){n=cNorm(cClean(n,24));w=cNorm(cClean(w,28));if(!n)return null;var h=db.P.filter(function(p){var q=cNorm(p.w);return cNorm(p.n)===n&&(!w||!q||w===q)});return h.filter(function(p){return cNorm(p.w)===w})[0]||h[0]||null}
 function cTell(db,p){var k=cMine(db,p.i),b=k&&cB(db,k);return{id:p.i,n:p.n,w:p.w,c:p.c,r:p.r||0,mine:k,d:b?b.d:''}}
 function cAddP(db,a){var n=cClean(a.n,24),w=cClean(a.w,28);if(!n)return cErr('กรุณาใส่ชื่อ');if(db.P.length>=MAXP)return cErr('ผู้ร่วมงานเต็มแล้ว');
-  var c=cChar(db,a.c);if(c<0)return cErr('ตัวละครนี้มีคนเลือกไปแล้ว เลือกตัวอื่นได้เลย');
+  var c=cChar(db,a.c);
   var id='p'+(db.ctl.seq++),p={i:id,tk:String(a.tk||'').replace(/\W/g,'').slice(0,40),n:n,w:w,c:c,t:Date.now(),r:0};db.ctl.rn=Math.max(db.ctl.rn||0,db.P.reduce(function(m,x){return Math.max(m,x.r||0)},0))+1;p.r=db.ctl.rn;db.P.push(p);var k=0;
   if(a.g)k=cAddBox(db,id,n,w,c,cClean(a.d,60));return{ok:true,id:id,mine:k,c:c,r:p.r,n:n,w:w,d:k?cClean(a.d,60):'',p:p}}
 function cPick(db,p,k){var g=cGot(db,p.i);if(g)return{ok:true,box:cOpen(g)};var b=cB(db,k);if(!b)return cErr('ไม่พบกล่องหมายเลขนี้');if(b.by)return cErr('กล่องนี้เพิ่งมีคนเปิดไป เลือกกล่องอื่นได้เลย');
@@ -100,7 +102,7 @@ function cNext(db){var c=db.ctl,w=cWait(db);c.call=[];if(!w.length||!db.B.some(f
   if(!p){var sk=c.skip||[],f=w.filter(function(x){return sk.indexOf(x.i)<0&&!x.z});if(!f.length){c.skip=[];f=w.filter(function(x){return!x.z});if(!f.length)f=w}p=f[Math.floor(Math.random()*f.length)]}c.call=[p.i]}
 function coreAdmin(db,a){var c=db.ctl,p,b,i,r;switch(a.a){
   case'login':return{ok:true};
-  case'list':return{ok:true,ver:4,P:db.P.map(function(p){var g=cGot(db,p.i);return{i:p.i,n:p.n,w:p.w,c:p.c,z:p.z?1:0,r:p.r||0,m:cMine(db,p.i),g:g?g.k:0}}),B:db.B.map(function(b){return{k:b.k,o:b.o,on:b.on,ow:b.ow,d:b.d,by:b.by}})};
+  case'list':return{ok:true,ver:5,P:db.P.map(function(p){var g=cGot(db,p.i);return{i:p.i,n:p.n,w:p.w,c:p.c,z:p.z?1:0,r:p.r||0,m:cMine(db,p.i),g:g?g.k:0}}),B:db.B.map(function(b){return{k:b.k,o:b.o,on:b.on,ow:b.ow,d:b.d,by:b.by}})};
   case'reg':c.reg=!!a.on;break;
   case'title':c.title=cClean(a.x,40)||c.title;break;
   case'pause':c.pause=!!a.on;break;
@@ -119,6 +121,9 @@ function coreAdmin(db,a){var c=db.ctl,p,b,i,r;switch(a.a){
   case'addbox':if(!cClean(a.n,24))return cErr('ใส่ชื่อผู้ให้ของขวัญ');i=cAddBox(db,'',cClean(a.n,24),cClean(a.w,28),-1,cClean(a.d,60));if(!i)return cErr('กล่องเต็มแล้ว');cBump(db);return{ok:true,mine:i};
   case'delbox':b=cB(db,a.k);if(!b||b.by)return cErr('ลบกล่องนี้ไม่ได้');db.B=db.B.filter(function(x){return x!==b});break;
   case'fx':c.fx={s:c.seq++,x:String(a.x).slice(0,12)};break;
+  case'cam':c.cam={s:c.seq++,x:String(a.x).slice(0,12)};break;
+  /* หลอดแก้วคำอวยพร: เป้าหมายต่อรอบ และจุดเริ่มนับ */
+  case'goal':c.wg=Math.max(3,Math.min(999,+a.x||40));c.wb=Math.max(0,+a.b||0);break;
   case'say':c.say={s:c.seq++,x:cClean(a.x,90)};break;
   case'ytadd':var yi=cYt(a.x);if(!yi)return cErr('ลิงก์ YouTube ไม่ถูกต้อง');c.ytq=c.ytq||[];if(!c.ytq.some(function(q){return q.id===yi})){if(c.ytq.length>=25)return cErr('คิวเพลงเต็มแล้ว ลบบางเพลงก่อน');c.ytq.push({id:yi,n:cClean(a.n,50)||'เพลง YouTube '+(c.ytq.length+1)})}if(a.play)c.yt={s:c.seq++,x:'play:'+yi};break;
   case'ytplay':if(!cYt(a.id))return cErr('ไม่พบเพลง');c.yt={s:c.seq++,x:'play:'+cYt(a.id)};break;
@@ -130,6 +135,6 @@ function coreAdmin(db,a){var c=db.ctl,p,b,i,r;switch(a.a){
     var n0=db.P.length;for(i=0;i<(+a.n||80)&&db.P.length<MAXP;i++){var q=n0+i;cAddP(db,{n:a.demo?(q<40?'น้อง':q<80?'พี่':'ป้า')+N[q%40]:'(ทดสอบ) '+N[q%40]+(q>=40?' '+(1+q/40|0):''),w:U[q%10],g:1,d:D[q*7%10],tk:'seed'+Math.random().toString(36).slice(2),c:-1})}break;
   case'unseed':var T={};db.P.forEach(function(p){if(p.tk.indexOf('seed')===0)T[p.i]=1});db.B.forEach(function(b){if(T[b.by]){b.by='';b.t=0}});db.B=db.B.filter(function(b){return!T[b.o]});db.P=db.P.filter(function(p){return!T[p.i]});c.call=c.call.filter(function(x){return!T[x]});break;
   case'resetpick':db.B.forEach(function(b){b.by='';b.t=0});c.call=[];c.next='';c.skip=[];break;
-  case'resetall':var ti=c.title,sq=c.seq,v=db.v;var z=coreNew();z.ctl.title=ti;z.ctl.chain=c.chain!==false;z.ctl.auto=c.auto!==false;z.ctl.ytq=c.ytq||[];z.ctl.seq=sq+1;z.v=v+1;db.ctl=z.ctl;db.P=[];db.B=[];db.v=z.v;return{ok:true};
+  case'resetall':var ti=c.title,sq=c.seq,v=db.v;var z=coreNew();z.ctl.title=ti;z.ctl.chain=c.chain!==false;z.ctl.auto=c.auto!==false;z.ctl.ytq=c.ytq||[];z.ctl.wg=c.wg||40;z.ctl.seq=sq+1;z.v=v+1;db.ctl=z.ctl;db.P=[];db.B=[];db.v=z.v;return{ok:true};
   default:return cErr('ไม่รู้จักคำสั่ง')}
   cBump(db);return{ok:true}}
