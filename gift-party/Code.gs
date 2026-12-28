@@ -40,10 +40,10 @@ function out_(o){return ContentService.createTextOutput(typeof o==='string'?o:JS
 function doGet(e){return handle_(e.parameter||{})}
 function doPost(e){var a;try{a=JSON.parse(e.postData.contents)}catch(x){return out_(cErr('ข้อมูลไม่ถูกต้อง'))}return handle_(a)}
 function handle_(a){try{var c=cache_();
-  if(a.a==='poll'){var g=c.getAll(['pub','v','tk']);if(!g.pub||!g.v||!g.tk){lock_(function(){put_(read_())});g=c.getAll(['pub','v','tk'])}
-    var tk=JSON.parse(g.tk),gone=false;if(a.id){if(tk[a.id]!==a.tk)gone=tk[a.id]===undefined?1:2;else if(a.m)c.put('a_'+a.id,JSON.stringify({x:+a.x||0,z:+a.z||0,m:String(a.m).slice(0,8),e:String(a.e||'').slice(0,12),s:String(a.s||'').slice(0,16)}),120)}
+  if(a.a==='poll'){var gk='g_'+String(a.id||'').replace(/\W/g,''),g=c.getAll(['pub','v','tk',gk]);if(!g.pub||!g.v||!g.tk){lock_(function(){put_(read_())});g=c.getAll(['pub','v','tk'])}
+    var tk=JSON.parse(g.tk),gone=false;if(a.id){if(tk[a.id]!==a.tk)gone=tk[a.id]===undefined?1:2;else if(a.m){var od=c.get('a_'+a.id),to=/^([hfdy]):(p\d+)$/.exec(String(a.e||''));if(to&&tk[to[2]]&&(!od||String(JSON.parse(od).s).split('_')[1]!==String(a.s).split('_')[1])){var L=JSON.parse(c.get('g_'+to[2])||'[]');L.push({f:a.id,e:to[1],s:Date.now()});c.put('g_'+to[2],JSON.stringify(L.slice(-12)),90)}c.put('a_'+a.id,JSON.stringify({x:+a.x||0,z:+a.z||0,m:String(a.m).slice(0,8),e:String(a.e||'').slice(0,12),s:String(a.s||'').slice(0,16)}),120)}}
     var acts='';if(a.live){var ids=Object.keys(tk).map(function(i){return'a_'+i}),r=ids.length?c.getAll(ids):{};acts=',"A":{'+Object.keys(r).map(function(k){return JSON.stringify(k.slice(2))+':'+r[k]}).join(',')+'}'}
-    return out_('{"ok":true,"v":'+g.v+(gone?',"gone":'+gone:'')+(String(a.v)===g.v?'':',"st":'+g.pub)+acts+'}')}
+    return out_('{"ok":true,"v":'+g.v+(gone?',"gone":'+gone:'')+(g[gk]&&!gone?',"G":'+g[gk]:'')+(String(a.v)===g.v?'':',"st":'+g.pub)+acts+'}')}
   if(a.a==='ping')return out_({ok:true,app:'giftparty'});
   if(a.adm){var ck=String(a.pin||'').trim(),P=c.get('pin');if(!P){P=pin_();if(P)c.put('pin',P,60)}if(!P||ck!==P){Utilities.sleep(1200);return out_({ok:false,err:'PIN ไม่ถูกต้อง',pin:1})}
     if(a.a==='list')return out_(coreAdmin(load_(),a));if(a.a==='login')return out_({ok:true});return out_(write_(function(db){return coreAdmin(db,a)}))}
@@ -72,11 +72,11 @@ function cAddP(db,a){var n=cClean(a.n,24),w=cClean(a.w,28);if(!n)return cErr('�
   if(a.g)k=cAddBox(db,id,n,w,c,cClean(a.d,60));return{ok:true,id:id,mine:k,c:c,r:p.r,n:n,w:w,d:k?cClean(a.d,60):'',p:p}}
 function cPick(db,p,k){var g=cGot(db,p.i);if(g)return{ok:true,box:cOpen(g)};var b=cB(db,k);if(!b)return cErr('ไม่พบกล่องหมายเลขนี้');if(b.by)return cErr('กล่องนี้เพิ่งมีคนเปิดไป เลือกกล่องอื่นได้เลย');
   var left=db.B.filter(function(x){return!x.by});
-  if(b.o===p.i&&left.length>1)return cErr('กล่องนี้เป็นของขวัญที่คุณนำมาเอง เลือกกล่องอื่นนะ');
+  if(b.o===p.i)return cErr(left.length>1?'กล่องนี้เป็นของขวัญที่คุณนำมาเอง เลือกกล่องอื่นนะ':'เหลือแค่กล่องของตัวเอง ให้แอดมินเพิ่มกล่องหรือคืนกล่องของคนอื่นก่อน');
   /* กันคนสุดท้ายเหลือแต่กล่องของตัวเอง */
   var wait=db.P.filter(function(x){return x.i!==p.i&&!cGot(db,x.i)});
   if(wait.length===1&&left.length===2){var o=left[0]===b?left[1]:left[0];if(o.o===wait[0].i&&b.o!==p.i&&o.o!==p.i)return cErr('กล่องนี้ต้องเก็บไว้ให้คนสุดท้าย ลองเปิดอีกกล่องนะ')}
-  b.by=p.i;b.t=++db.ctl.seq;db.ctl.call=[];db.ctl.next=b.o||'';db.ctl.skip=(db.ctl.skip||[]).filter(function(x){return x!==p.i});cBump(db);return{ok:true,box:cOpen(b)}}
+  b.by=p.i;b.t=++db.ctl.seq;db.ctl.call=[];db.ctl.next=b.o||'';db.ctl.skip=(db.ctl.skip||[]).filter(function(x){return x!==p.i});if(db.ctl.auto!==false)cNext(db);cBump(db);return{ok:true,box:cOpen(b)}}
 function cOpen(b){return{k:b.k,by:b.by,t:b.t,o:b.o,on:b.on,ow:b.ow,oc:b.oc,d:b.d}}
 /* ข้อมูลที่ทุกเครื่องเห็น: กล่องที่ยังไม่เปิดจะไม่บอกเจ้าของ */
 function corePub(db){return{v:db.v,ctl:db.ctl,P:db.P.map(function(p){var o={i:p.i,n:p.n,w:p.w,c:p.c,r:p.r};if(p.z)o.z=1;return o}),B:db.B.map(function(b){return b.by?cOpen(b):{k:b.k}})}}
@@ -94,17 +94,20 @@ function coreUser(db,a){var p,b,r;switch(a.a){
   return cErr('ไม่รู้จักคำสั่ง')}
 function cYt(s){s=String(s||'').trim();var m=/^[\w-]{11}$/.exec(s);if(m)return m[0];m=/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})(?![\w-])/.exec(s);return m?m[1]:''}
 function cWait(db){return db.P.filter(function(p){return!cGot(db,p.i)})}
+/* คนต่อไป: เจ้าของของขวัญที่เพิ่งถูกจับ ถ้าจับไปแล้วหรือพักอยู่ สุ่มจากคนที่ยังไม่ได้ วนจนครบ */
+function cNext(db){var c=db.ctl,w=cWait(db);c.call=[];if(!w.length||!db.B.some(function(b){return!b.by}))return;
+  var p=c.chain!==false&&c.next?w.filter(function(x){return x.i===c.next&&!x.z})[0]:null;
+  if(!p){var sk=c.skip||[],f=w.filter(function(x){return sk.indexOf(x.i)<0&&!x.z});if(!f.length){c.skip=[];f=w.filter(function(x){return!x.z});if(!f.length)f=w}p=f[Math.floor(Math.random()*f.length)]}c.call=[p.i]}
 function coreAdmin(db,a){var c=db.ctl,p,b,i,r;switch(a.a){
   case'login':return{ok:true};
-  case'list':return{ok:true,ver:3,P:db.P.map(function(p){var g=cGot(db,p.i);return{i:p.i,n:p.n,w:p.w,c:p.c,z:p.z?1:0,r:p.r||0,m:cMine(db,p.i),g:g?g.k:0}}),B:db.B.map(function(b){return{k:b.k,o:b.o,on:b.on,ow:b.ow,d:b.d,by:b.by}})};
+  case'list':return{ok:true,ver:4,P:db.P.map(function(p){var g=cGot(db,p.i);return{i:p.i,n:p.n,w:p.w,c:p.c,z:p.z?1:0,r:p.r||0,m:cMine(db,p.i),g:g?g.k:0}}),B:db.B.map(function(b){return{k:b.k,o:b.o,on:b.on,ow:b.ow,d:b.d,by:b.by}})};
   case'reg':c.reg=!!a.on;break;
   case'title':c.title=cClean(a.x,40)||c.title;break;
   case'pause':c.pause=!!a.on;break;
   case'chain':c.chain=!!a.on;break;
   /* จับทีละคน: เจ้าของกล่องที่เพิ่งเปิดได้จับต่อ ถ้าจับไปแล้วหรือไม่มี ให้สุ่ม */
-  case'call':if(c.pause)return cErr('พักเกมอยู่ กดเล่นต่อก่อน');if(c.call.length)return cErr('รอคนที่ถูกเรียกจับกล่องก่อน หรือกดข้าม');var w=cWait(db);if(!w.length)return cErr('ทุกคนได้ของขวัญครบแล้ว');if(!db.B.some(function(b){return!b.by}))return cErr('ไม่มีกล่องเหลือแล้ว');
-    p=c.chain!==false&&c.next?w.filter(function(x){return x.i===c.next&&!x.z})[0]:null;
-    if(!p){var sk=c.skip||[],f=w.filter(function(x){return sk.indexOf(x.i)<0&&!x.z});if(!f.length){c.skip=[];f=w.filter(function(x){return!x.z});if(!f.length)f=w}p=f[Math.floor(Math.random()*f.length)]}c.call=[p.i];break;
+  case'call':if(c.pause)return cErr('พักเกมอยู่ กดเล่นต่อก่อน');if(c.call.length)return cErr('รอคนที่ถูกเรียกจับกล่องก่อน หรือกดข้าม');if(!cWait(db).length)return cErr('ทุกคนได้ของขวัญครบแล้ว');if(!db.B.some(function(b){return!b.by}))return cErr('ไม่มีกล่องเหลือแล้ว');cNext(db);break;
+  case'auto':c.auto=!!a.on;break;
   case'callid':p=cP(db,a.id);if(!p)return cErr('ไม่พบรายชื่อ');if(cGot(db,p.i))return cErr('คนนี้ได้ของขวัญแล้ว');if(c.call.length&&c.call[0]!==p.i)return cErr('รอคนที่ถูกเรียกจับกล่องก่อน หรือกดข้าม');c.call=[p.i];break;
   case'uncall':if(c.call.length){c.skip=(c.skip||[]).concat(c.call);c.next='';c.call=[]}break;
   case'pickfor':p=cP(db,a.id);if(!p)return cErr('ไม่พบรายชื่อ');if(a.k)return cPick(db,p,a.k);
@@ -127,6 +130,6 @@ function coreAdmin(db,a){var c=db.ctl,p,b,i,r;switch(a.a){
     var n0=db.P.length;for(i=0;i<(+a.n||80)&&db.P.length<MAXP;i++){var q=n0+i;cAddP(db,{n:a.demo?(q<40?'น้อง':q<80?'พี่':'ป้า')+N[q%40]:'(ทดสอบ) '+N[q%40]+(q>=40?' '+(1+q/40|0):''),w:U[q%10],g:1,d:D[q*7%10],tk:'seed'+Math.random().toString(36).slice(2),c:-1})}break;
   case'unseed':var T={};db.P.forEach(function(p){if(p.tk.indexOf('seed')===0)T[p.i]=1});db.B.forEach(function(b){if(T[b.by]){b.by='';b.t=0}});db.B=db.B.filter(function(b){return!T[b.o]});db.P=db.P.filter(function(p){return!T[p.i]});c.call=c.call.filter(function(x){return!T[x]});break;
   case'resetpick':db.B.forEach(function(b){b.by='';b.t=0});c.call=[];c.next='';c.skip=[];break;
-  case'resetall':var ti=c.title,sq=c.seq,v=db.v;var z=coreNew();z.ctl.title=ti;z.ctl.chain=c.chain!==false;z.ctl.ytq=c.ytq||[];z.ctl.seq=sq+1;z.v=v+1;db.ctl=z.ctl;db.P=[];db.B=[];db.v=z.v;return{ok:true};
+  case'resetall':var ti=c.title,sq=c.seq,v=db.v;var z=coreNew();z.ctl.title=ti;z.ctl.chain=c.chain!==false;z.ctl.auto=c.auto!==false;z.ctl.ytq=c.ytq||[];z.ctl.seq=sq+1;z.v=v+1;db.ctl=z.ctl;db.P=[];db.B=[];db.v=z.v;return{ok:true};
   default:return cErr('ไม่รู้จักคำสั่ง')}
   cBump(db);return{ok:true}}
