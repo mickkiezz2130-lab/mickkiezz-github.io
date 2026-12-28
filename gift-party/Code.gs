@@ -125,8 +125,8 @@ function coreAdmin(db,a){var c=db.ctl,p,b,i,r;switch(a.a){
   /* หลอดแก้วคำอวยพร: เป้าหมายต่อรอบ และจุดเริ่มนับ */
   case'goal':c.wg=Math.max(3,Math.min(999,+a.x||40));c.wb=Math.max(0,+a.b||0);break;
   case'say':c.say={s:c.seq++,x:cClean(a.x,90)};break;
-  case'ytadd':var yi=cYt(a.x);if(!yi)return cErr('ลิงก์ YouTube ไม่ถูกต้อง');c.ytq=c.ytq||[];if(!c.ytq.some(function(q){return q.id===yi})){if(c.ytq.length>=25)return cErr('คิวเพลงเต็มแล้ว ลบบางเพลงก่อน');c.ytq.push({id:yi,n:cClean(a.n,50)||'เพลง YouTube '+(c.ytq.length+1)})}if(a.play)c.yt={s:c.seq++,x:'play:'+yi};break;
-  case'ytplay':if(!cYt(a.id))return cErr('ไม่พบเพลง');c.yt={s:c.seq++,x:'play:'+cYt(a.id)};break;
+  case'ytadd':var yi=cYt(a.x);if(!yi)return cErr('ลิงก์ YouTube ไม่ถูกต้อง');c.ytq=c.ytq||[];if(!c.ytq.some(function(q){return q.id===yi})){if(c.ytq.length>=25)return cErr('คิวเพลงเต็มแล้ว ลบบางเพลงก่อน');c.ytq.push({id:yi,n:cClean(a.n,50)||'เพลง YouTube '+(c.ytq.length+1)})}if(a.play)c.yt={s:c.seq++,x:'play:'+yi,t:Date.now()};break;
+  case'ytplay':if(!cYt(a.id))return cErr('ไม่พบเพลง');c.yt={s:c.seq++,x:'play:'+cYt(a.id),t:Date.now()};break;
   case'ytcmd':c.yt={s:c.seq++,x:a.x==='next'?'next':'stop'};break;
   case'ytdel':c.ytq=(c.ytq||[]).filter(function(q){return q.id!==a.id});break;
   case'ytname':(c.ytq||[]).forEach(function(q){if(q.id===a.id)q.n=cClean(a.n,50)||q.n});break;
