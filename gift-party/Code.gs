@@ -1,0 +1,119 @@
+/**
+ * ระบบปาร์ตี้ปีใหม่และจับกล่องของขวัญ 3 มิติ — ส่วนหลังบ้าน (Google Apps Script)
+ * พัฒนาโดย นางสาวมนัสกานต์ ภูมิศักดิ์ศิริกุล พยาบาลวิชาชีพชำนาญการ โรงพยาบาลบุรีรัมย์
+ * วิธีติดตั้ง: เปิด Google Sheet ใหม่ > ส่วนขยาย > Apps Script > วางไฟล์นี้ทั้งหมด
+ *   1) เลือกฟังก์ชัน setup แล้วกดเรียกใช้ (อนุญาตสิทธิ์ครั้งแรก)
+ *   2) ทำให้ใช้งานได้ > การทำให้ใช้งานได้รายการใหม่ > เว็บแอป > ดำเนินการในฐานะ: ฉัน / ผู้มีสิทธิ์เข้าถึง: ทุกคน
+ *   3) คัดลอกลิงก์ที่ลงท้ายด้วย /exec ไปวางในหน้าเว็บ
+ */
+var SP='ผู้ร่วมงาน',SB='กล่องของขวัญ',SC='ตั้งค่า';
+var HP=['รหัส','เวลา','ชื่อ','หน่วยงาน','ตัวละคร','นำกล่องหมายเลข','ได้กล่องหมายเลข','ได้ของขวัญจาก','รหัสเครื่อง (ห้ามแก้)'];
+var HB=['หมายเลขกล่อง','รหัสเจ้าของ','ชื่อเจ้าของ','หน่วยงาน','ตัวละคร','รายละเอียดของขวัญ','รหัสผู้ได้รับ','ชื่อผู้ได้รับ','ลำดับที่เปิด'];
+function ss_(){return SpreadsheetApp.getActiveSpreadsheet()}
+function onOpen(){SpreadsheetApp.getUi().createMenu('🎁 ปาร์ตี้ปีใหม่').addItem('ติดตั้งระบบ / ดู PIN','setup').addSeparator().addItem('สุ่มเรียก 1 คน','menuCall1').addItem('สุ่มเรียก 5 คน','menuCall5').addItem('อ่านข้อมูลใหม่หลังแก้ในชีต','refresh').addToUi()}
+function sheet_(n,h){var s=ss_().getSheetByName(n);if(!s){s=ss_().insertSheet(n);s.getRange(1,1,1,h.length).setValues([h]).setFontWeight('bold').setBackground('#ff4d6d').setFontColor('#ffffff');s.setFrozenRows(1)}return s}
+function setup(){sheet_(SP,HP);sheet_(SB,HB);var c=ss_().getSheetByName(SC);
+  if(!c){c=ss_().insertSheet(SC);c.getRange(1,1,2,2).setValues([['รายการ','ค่า'],['PIN แอดมิน (แก้ได้)',String(Math.floor(100000+Math.random()*900000))]]);c.getRange(1,1,1,2).setFontWeight('bold').setBackground('#ffc532')}
+  refresh();try{SpreadsheetApp.getUi().alert('พร้อมใช้งาน\nPIN แอดมิน: '+pin_())}catch(e){Logger.log('PIN แอดมิน: '+pin_())}}
+function pin_(){var c=ss_().getSheetByName(SC);return c?String(c.getRange(2,2).getValue()).trim():''}
+function refresh(){lock_(function(){var db=read_();cBump(db);put_(db);PropertiesService.getScriptProperties().setProperty('ctl',JSON.stringify({v:db.v,ctl:db.ctl}))})}
+function menuCall1(){menu_({a:'call',n:1})}function menuCall5(){menu_({a:'call',n:5})}
+function menu_(a){var r=write_(function(db){return coreAdmin(db,a)});if(!r.ok)SpreadsheetApp.getUi().alert(r.err)}
+function lock_(f){var l=LockService.getScriptLock();l.waitLock(25000);try{return f()}finally{l.releaseLock()}}
+function cache_(){return CacheService.getScriptCache()}
+function rows_(n,h){var s=sheet_(n,h),r=s.getLastRow();return r<2?[]:s.getRange(2,1,r-1,h.length).getValues()}
+function read_(){var db=coreNew(),j=PropertiesService.getScriptProperties().getProperty('ctl');if(j){j=JSON.parse(j);db.ctl=j.ctl;db.v=j.v}
+  db.P=rows_(SP,HP).filter(function(r){return r[0]}).map(function(r){return{i:String(r[0]),t:+new Date(r[1])||0,n:cClean(r[2],24),w:cClean(r[3],28),c:(+r[4]||1)-1,tk:String(r[8])}});
+  db.B=rows_(SB,HB).filter(function(r){return r[0]}).map(function(r){return{k:+r[0],o:String(r[1]),on:cClean(r[2],24),ow:cClean(r[3],28),oc:(+r[4]||0)-1,d:cClean(r[5],60),by:String(r[6]),t:+r[8]||0}});return db}
+function load_(){var g=cache_().getAll(['P','B','C']);if(g.P&&g.B&&g.C){var c=JSON.parse(g.C);return{v:c.v,ctl:c.ctl,P:JSON.parse(g.P),B:JSON.parse(g.B)}}return read_()}
+function put_(db){var tk={};db.P.forEach(function(p){tk[p.i]=p.tk});cache_().putAll({P:JSON.stringify(db.P),B:JSON.stringify(db.B),C:JSON.stringify({v:db.v,ctl:db.ctl}),pub:JSON.stringify(corePub(db)),v:String(db.v),tk:JSON.stringify(tk)},21600)}
+function prow_(db,p){var g=cGot(db,p.i);return[p.i,new Date(p.t),p.n,p.w,p.c+1,cMine(db,p.i)||'',g?g.k:'',g?g.on:'',p.tk]}
+function brow_(db,b){var p=b.by&&cP(db,b.by);return[b.k,b.o,b.on,b.ow,b.oc+1,b.d,b.by,p?p.n:'',b.t||'']}
+/* บันทึกเฉพาะแถวที่เปลี่ยน */
+function sync_(n,h,a,b){var s=sheet_(n,h),w=h.length,J=JSON.stringify,i;if(a.length>b.length||a.some(function(r,i){return b[i]&&r[0]!==b[i][0]})){if(s.getLastRow()>1)s.getRange(2,1,s.getLastRow()-1,w).clearContent();if(b.length)s.getRange(2,1,b.length,w).setValues(b);return}
+  var ch=[];for(i=0;i<b.length;i++)if(!a[i]||J(a[i])!==J(b[i]))ch.push(i);if(!ch.length)return;if(ch.length>4){var f=ch[0],z=ch[ch.length-1];s.getRange(f+2,1,z-f+1,w).setValues(b.slice(f,z+1))}else ch.forEach(function(i){s.getRange(i+2,1,1,w).setValues([b[i]])})}
+function write_(f){return lock_(function(){var db=load_(),v=db.v,ap=db.P.map(function(p){return prow_(db,p)}),ab=db.B.map(function(b){return brow_(db,b)});var r=f(db);
+  if(r.ok&&(db.v!==v||db.keep)){delete db.keep;sync_(SB,HB,ab,db.B.map(function(b){return brow_(db,b)}));sync_(SP,HP,ap,db.P.map(function(p){return prow_(db,p)}));PropertiesService.getScriptProperties().setProperty('ctl',JSON.stringify({v:db.v,ctl:db.ctl}));SpreadsheetApp.flush();put_(db)}return r})}
+function out_(o){return ContentService.createTextOutput(typeof o==='string'?o:JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON)}
+function doGet(e){return handle_(e.parameter||{})}
+function doPost(e){var a;try{a=JSON.parse(e.postData.contents)}catch(x){return out_(cErr('ข้อมูลไม่ถูกต้อง'))}return handle_(a)}
+function handle_(a){try{var c=cache_();
+  if(a.a==='poll'){var g=c.getAll(['pub','v','tk']);if(!g.pub||!g.v||!g.tk){lock_(function(){put_(read_())});g=c.getAll(['pub','v','tk'])}
+    var tk=JSON.parse(g.tk),gone=false;if(a.id){if(tk[a.id]!==a.tk)gone=true;else if(a.m)c.put('a_'+a.id,JSON.stringify({x:+a.x||0,z:+a.z||0,m:String(a.m).slice(0,8),e:String(a.e||'').slice(0,12),s:String(a.s||'').slice(0,16)}),120)}
+    var acts='';if(a.live){var ids=Object.keys(tk).map(function(i){return'a_'+i}),r=ids.length?c.getAll(ids):{};acts=',"A":{'+Object.keys(r).map(function(k){return JSON.stringify(k.slice(2))+':'+r[k]}).join(',')+'}'}
+    return out_('{"ok":true,"v":'+g.v+(gone?',"gone":1':'')+(String(a.v)===g.v?'':',"st":'+g.pub)+acts+'}')}
+  if(a.a==='ping')return out_({ok:true,app:'giftparty'});
+  if(a.adm){var ck=String(a.pin||'').trim(),P=c.get('pin');if(!P){P=pin_();if(P)c.put('pin',P,60)}if(!P||ck!==P){Utilities.sleep(1200);return out_({ok:false,err:'PIN ไม่ถูกต้อง',pin:1})}
+    if(a.a==='list')return out_(coreAdmin(load_(),a));if(a.a==='login')return out_({ok:true});return out_(write_(function(db){return coreAdmin(db,a)}))}
+  return out_(write_(function(db){return coreUser(db,a)}))}catch(x){return out_(cErr('ระบบกำลังยุ่ง ลองอีกครั้ง ('+x.message+')'))}}
+
+/* ===== กติกากลางของระบบ (ใช้ชุดเดียวกันทั้งโหมดทดลองและ Google Sheet) ===== */
+var CHARS=90, MAXP=116;
+function coreNew(){return{v:1,ctl:{title:'ICWN ปาร์ตี้ปีใหม่ 2570',reg:true,free:false,call:[],seq:1,fx:null,say:null,mus:null,yt:null,ytq:[]},P:[],B:[]}}
+function cClean(s,n){return String(s==null?'':s).replace(/[\u0000-\u001f<>]/g,' ').replace(/^[\s=+\-@]+/,'').replace(/\s+/g,' ').trim().slice(0,n)}
+function cErr(m){return{ok:false,err:m}}
+function cP(db,id){for(var i=0;i<db.P.length;i++)if(db.P[i].i===id)return db.P[i];return null}
+function cB(db,k){for(var i=0;i<db.B.length;i++)if(db.B[i].k===+k)return db.B[i];return null}
+function cGot(db,id){for(var i=0;i<db.B.length;i++)if(db.B[i].by===id)return db.B[i];return null}
+function cMine(db,id){for(var i=0;i<db.B.length;i++)if(db.B[i].o===id)return db.B[i].k;return 0}
+function cNum(db){var u={},f=[],i,top=90;db.B.forEach(function(b){u[b.k]=1});while(true){for(i=1;i<=top;i++)if(!u[i])f.push(i);if(f.length||top>=MAXP)break;top=MAXP}return f.length?f[Math.floor(Math.random()*f.length)]:0}
+function cBump(db){db.v++;return db}
+function cAddBox(db,o,on,ow,oc,d){var k=cNum(db);if(!k)return 0;db.B.push({k:k,o:o,on:on,ow:ow,oc:oc,d:d,by:'',t:0});return k}
+function cChar(db,want){var u={},i,f=[];db.P.forEach(function(p){u[p.c]=1});want=parseInt(want,10);if(want>=0&&want<CHARS&&(!u[want]||Object.keys(u).length>=CHARS))return want;if(want>=0&&want<CHARS)return -1;for(i=0;i<CHARS;i++)if(!u[i])f.push(i);return f.length?f[Math.floor(Math.random()*f.length)]:Math.floor(Math.random()*CHARS)}
+function cAddP(db,a){var n=cClean(a.n,24),w=cClean(a.w,28);if(!n)return cErr('กรุณาใส่ชื่อ');if(db.P.length>=MAXP)return cErr('ผู้ร่วมงานเต็มแล้ว');
+  var c=cChar(db,a.c);if(c<0)return cErr('ตัวละครนี้มีคนเลือกไปแล้ว เลือกตัวอื่นได้เลย');
+  var id='p'+(db.ctl.seq++),p={i:id,tk:String(a.tk||'').replace(/\W/g,'').slice(0,40),n:n,w:w,c:c,t:Date.now()};db.P.push(p);var k=0;
+  if(a.g)k=cAddBox(db,id,n,w,c,cClean(a.d,60));return{ok:true,id:id,mine:k,c:c,p:p}}
+function cPick(db,p,k){var g=cGot(db,p.i);if(g)return{ok:true,box:cOpen(g)};var b=cB(db,k);if(!b)return cErr('ไม่พบกล่องหมายเลขนี้');if(b.by)return cErr('กล่องนี้เพิ่งมีคนเปิดไป เลือกกล่องอื่นได้เลย');
+  var left=db.B.filter(function(x){return!x.by});
+  if(b.o===p.i&&left.length>1)return cErr('กล่องนี้เป็นของขวัญที่คุณนำมาเอง เลือกกล่องอื่นนะ');
+  /* กันคนสุดท้ายเหลือแต่กล่องของตัวเอง */
+  var wait=db.P.filter(function(x){return x.i!==p.i&&!cGot(db,x.i)});
+  if(wait.length===1&&left.length===2){var o=left[0]===b?left[1]:left[0];if(o.o===wait[0].i&&b.o!==p.i&&o.o!==p.i)return cErr('กล่องนี้ต้องเก็บไว้ให้คนสุดท้าย ลองเปิดอีกกล่องนะ')}
+  b.by=p.i;b.t=++db.ctl.seq;db.ctl.call=db.ctl.call.filter(function(x){return x!==p.i});cBump(db);return{ok:true,box:cOpen(b)}}
+function cOpen(b){return{k:b.k,by:b.by,t:b.t,o:b.o,on:b.on,ow:b.ow,oc:b.oc,d:b.d}}
+/* ข้อมูลที่ทุกเครื่องเห็น: กล่องที่ยังไม่เปิดจะไม่บอกเจ้าของ */
+function corePub(db){return{v:db.v,ctl:db.ctl,P:db.P.map(function(p){return{i:p.i,n:p.n,w:p.w,c:p.c}}),B:db.B.map(function(b){return b.by?cOpen(b):{k:b.k}})}}
+function coreUser(db,a){var p,b;switch(a.a){
+  case'reg':for(var i=0;i<db.P.length;i++)if(a.tk&&db.P[i].tk===a.tk)return{ok:true,id:db.P[i].i,mine:cMine(db,db.P[i].i),c:db.P[i].c};
+    if(!db.ctl.reg)return cErr('ปิดรับลงทะเบียนแล้ว ติดต่อทีมงานได้เลย');if(String(a.tk||'').length<8)return cErr('ข้อมูลไม่ครบ ลองใหม่อีกครั้ง');var r=cAddP(db,a);if(r.ok){delete r.p;cBump(db)}return r;
+  case'rejoin':b=cB(db,a.k);p=b&&cP(db,b.o);if(!p||p.n.replace(/\s/g,'').toLowerCase()!==cClean(a.n,24).replace(/\s/g,'').toLowerCase())return cErr('ชื่อกับหมายเลขกล่องไม่ตรงกัน');
+    if(String(a.tk||'').length<8)return cErr('ข้อมูลไม่ครบ');p.tk=a.tk;db.keep=1;return{ok:true,id:p.i,mine:b.k,c:p.c};
+  case'pick':p=cP(db,a.id);if(!p||p.tk!==a.tk)return cErr('ไม่พบข้อมูลของคุณ ลองลงทะเบียนใหม่');if(cGot(db,p.i))return cPick(db,p,a.k);
+    if(!db.ctl.free&&db.ctl.call.indexOf(p.i)<0)return cErr('ยังไม่ถึงตาคุณ รอพิธีกรเรียกชื่อก่อนนะ');return cPick(db,p,a.k)}
+  return cErr('ไม่รู้จักคำสั่ง')}
+function cYt(s){s=String(s||'').trim();var m=/^[\w-]{11}$/.exec(s);if(m)return m[0];m=/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})(?![\w-])/.exec(s);return m?m[1]:''}
+function cWait(db){return db.P.filter(function(p){return!cGot(db,p.i)})}
+function coreAdmin(db,a){var c=db.ctl,p,b,i,r;switch(a.a){
+  case'login':return{ok:true};
+  case'list':return{ok:true,P:db.P.map(function(p){var g=cGot(db,p.i);return{i:p.i,n:p.n,w:p.w,c:p.c,m:cMine(db,p.i),g:g?g.k:0}}),B:db.B.map(function(b){return{k:b.k,o:b.o,on:b.on,ow:b.ow,d:b.d,by:b.by}})};
+  case'reg':c.reg=!!a.on;break;
+  case'title':c.title=cClean(a.x,40)||c.title;break;
+  case'free':c.free=!!a.on;break;
+  case'call':var w=cWait(db).filter(function(p){return c.call.indexOf(p.i)<0});if(!db.B.some(function(b){return!b.by}))return cErr('ไม่มีกล่องเหลือแล้ว');if(!w.length)return cErr(c.call.length?'เรียกครบทุกคนแล้ว รอคนที่ถูกเรียกเปิดกล่อง':'ทุกคนได้ของขวัญครบแล้ว');
+    for(i=0;i<Math.min(+a.n||1,40)&&w.length;i++)c.call.push(w.splice(Math.floor(Math.random()*w.length),1)[0].i);break;
+  case'callid':p=cP(db,a.id);if(!p)return cErr('ไม่พบรายชื่อ');if(cGot(db,p.i))return cErr('คนนี้ได้ของขวัญแล้ว');if(c.call.indexOf(p.i)<0)c.call.push(p.i);break;
+  case'uncall':c.call=a.id?c.call.filter(function(x){return x!==a.id}):[];break;
+  case'pickfor':p=cP(db,a.id);if(!p)return cErr('ไม่พบรายชื่อ');if(a.k)return cPick(db,p,a.k);
+    var L=db.B.filter(function(b){return!b.by});while(L.length){b=L.splice(Math.floor(Math.random()*L.length),1)[0];r=cPick(db,p,b.k);if(r.ok)return r}return r||cErr('ไม่มีกล่องเหลือแล้ว');
+  case'undo':b=cB(db,a.k);if(!b||!b.by)return cErr('กล่องนี้ยังไม่ได้เปิด');b.by='';b.t=0;break;
+  case'addp':r=cAddP(db,a);if(!r.ok)return r;delete r.p;cBump(db);return r;
+  case'delp':p=cP(db,a.id);if(!p)return cErr('ไม่พบรายชื่อ');if(db.B.some(function(b){return b.o===a.id&&b.by}))return cErr('ของขวัญของคนนี้มีคนเปิดไปแล้ว ลบไม่ได้');
+    db.B.forEach(function(b){if(b.by===a.id){b.by='';b.t=0}});db.B=db.B.filter(function(b){return b.o!==a.id});db.P=db.P.filter(function(x){return x.i!==a.id});c.call=c.call.filter(function(x){return x!==a.id});break;
+  case'addbox':if(!cClean(a.n,24))return cErr('ใส่ชื่อผู้ให้ของขวัญ');i=cAddBox(db,'',cClean(a.n,24),cClean(a.w,28),-1,cClean(a.d,60));if(!i)return cErr('กล่องเต็มแล้ว');cBump(db);return{ok:true,mine:i};
+  case'delbox':b=cB(db,a.k);if(!b||b.by)return cErr('ลบกล่องนี้ไม่ได้');db.B=db.B.filter(function(x){return x!==b});break;
+  case'fx':c.fx={s:c.seq++,x:String(a.x).slice(0,12)};break;
+  case'say':c.say={s:c.seq++,x:cClean(a.x,90)};break;
+  case'ytadd':var yi=cYt(a.x);if(!yi)return cErr('ลิงก์ YouTube ไม่ถูกต้อง');c.ytq=c.ytq||[];if(!c.ytq.some(function(q){return q.id===yi})){if(c.ytq.length>=25)return cErr('คิวเพลงเต็มแล้ว ลบบางเพลงก่อน');c.ytq.push({id:yi,n:cClean(a.n,50)||'เพลง YouTube '+(c.ytq.length+1)})}if(a.play)c.yt={s:c.seq++,x:'play:'+yi};break;
+  case'ytplay':if(!cYt(a.id))return cErr('ไม่พบเพลง');c.yt={s:c.seq++,x:'play:'+cYt(a.id)};break;
+  case'ytcmd':c.yt={s:c.seq++,x:a.x==='next'?'next':'stop'};break;
+  case'ytdel':c.ytq=(c.ytq||[]).filter(function(q){return q.id!==a.id});break;
+  case'ytname':(c.ytq||[]).forEach(function(q){if(q.id===a.id)q.n=cClean(a.n,50)||q.n});break;
+  case'mus':c.mus={s:c.seq++,x:String(a.x).slice(0,8)};break;
+  case'seed':var N=['ฟ้า','มายด์','ปุ้ย','แบงค์','แก้ม','บาส','เฟิร์น','วิน','พลอย','นัท','มิ้นท์','ภูมิ','ไอซ์','เจมส์','แพรว','บีม','ตะวัน','ใบบัว','ข้าวฟ่าง','ต้นข้าว','น้ำหวาน','กานต์','โอ๊ต','แนน','จูน','ฝน','หนิง','ตาล','กิ๊ฟ','อ้อม','เมย์','นุ่น','ปอ','แอน','เจี๊ยบ','ส้ม','หญิง','ก้อย','ต่าย','แพท'],U=['ICU','ER','OR','NICU','อายุรกรรม','ศัลยกรรม','กุมารเวช','สูติกรรม','ออร์โธฯ','หอพิเศษ'],D=['ผ้าห่มนุ่ม','แก้วเก็บความเย็น','ตุ๊กตา','ชุดกาแฟ','ร่มพับ','กระเป๋าผ้า','หมอนรองคอ','ขนมกล่องโต','เทียนหอม','โคมไฟ'];
+    var n0=db.P.length;for(i=0;i<(+a.n||80)&&db.P.length<MAXP;i++){var q=n0+i;cAddP(db,{n:'(ทดสอบ) '+N[q%40]+(q>=40?' '+(1+q/40|0):''),w:U[q%10],g:1,d:D[q*7%10],tk:'seed'+Math.random().toString(36).slice(2),c:-1})}break;
+  case'unseed':var T={};db.P.forEach(function(p){if(p.tk.indexOf('seed')===0)T[p.i]=1});db.B.forEach(function(b){if(T[b.by]){b.by='';b.t=0}});db.B=db.B.filter(function(b){return!T[b.o]});db.P=db.P.filter(function(p){return!T[p.i]});c.call=c.call.filter(function(x){return!T[x]});break;
+  case'resetpick':db.B.forEach(function(b){b.by='';b.t=0});c.call=[];c.free=false;break;
+  case'resetall':var ti=c.title,sq=c.seq,v=db.v;var z=coreNew();z.ctl.title=ti;z.ctl.ytq=c.ytq||[];z.ctl.seq=sq+1;z.v=v+1;db.ctl=z.ctl;db.P=[];db.B=[];db.v=z.v;return{ok:true};
+  default:return cErr('ไม่รู้จักคำสั่ง')}
+  cBump(db);return{ok:true}}
