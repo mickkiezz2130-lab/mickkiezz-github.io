@@ -67,7 +67,7 @@ function cB(db,k){for(var i=0;i<db.B.length;i++)if(db.B[i].k===+k)return db.B[i]
 function cGot(db,id){for(var i=0;i<db.B.length;i++)if(db.B[i].by===id)return db.B[i];return null}
 function cMine(db,id){for(var i=0;i<db.B.length;i++)if(db.B[i].o===id)return db.B[i].k;return 0}
 function cNum(db){var u={},f=[],i,top=90;db.B.forEach(function(b){u[b.k]=1});while(true){for(i=1;i<=top;i++)if(!u[i])f.push(i);if(f.length||top>=MAXP)break;top=MAXP}return f.length?f[Math.floor(Math.random()*f.length)]:0}
-function cBump(db){db.v++;return db}
+function cBump(db){var k=db.ctl.pk;if(k){var b=cB(db,k.k);if(!b||b.by||db.ctl.call.indexOf(k.i)<0)db.ctl.pk=null}db.v++;return db}
 function cAddBox(db,o,on,ow,oc,d){var k=cNum(db);if(!k)return 0;db.B.push({k:k,o:o,on:on,ow:ow,oc:oc,d:d,by:'',t:0});return k}
 function cChar(db,want){var u={},i,f=[];db.P.forEach(function(p){u[p.c]=1});want=parseInt(want,10);if(want>=0&&want<CHARS)return want;for(i=0;i<CHARS;i++)if(!u[i])f.push(i);return f.length?f[Math.floor(Math.random()*f.length)]:Math.floor(Math.random()*CHARS)}
 function cNorm(s){return String(s||'').replace(/[\s.\-_()]/g,'').toLowerCase()}
@@ -78,6 +78,15 @@ function cAddP(db,a){var n=cClean(a.n,24),w=cClean(a.w,28);if(!n)return cErr('�
   var c=cChar(db,a.c);
   var id='p'+(db.ctl.seq++),p={i:id,tk:String(a.tk||'').replace(/\W/g,'').slice(0,40),n:n,w:w,c:c,t:Date.now(),r:0};db.ctl.rn=Math.max(db.ctl.rn||0,db.P.reduce(function(m,x){return Math.max(m,x.r||0)},0))+1;p.r=db.ctl.rn;db.P.push(p);var k=0;
   if(a.g)k=cAddBox(db,id,n,w,c,cClean(a.d,60));return{ok:true,id:id,mine:k,c:c,r:p.r,n:n,w:w,d:k?cClean(a.d,60):'',p:p}}
+/* กล่องที่คนนี้มีสิทธิ์ได้: ไม่ใช่ของตัวเอง และไม่ทำให้คนสุดท้ายเหลือแต่ของตัวเอง */
+function cPool(db,p){var L=db.B.filter(function(b){return!b.by}),w=db.P.filter(function(x){return x.i!==p.i&&!cGot(db,x.i)}),F=L.filter(function(b){return b.o!==p.i});
+  if(w.length===1&&L.length===2){var G=F.filter(function(b){var o=L[0]===b?L[1]:L[0];return!(o.o===w[0].i&&o.o!==p.i)});if(G.length)F=G}return F}
+/* สุ่มกล่องให้คนที่ถึงตา ระบบเป็นคนเลือก ทุกจอเห็นหมายเลขเดียวกัน แต่ยังไม่บอกว่าเป็นของใคร */
+function cDraw(db,p){var c=db.ctl;if(cGot(db,p.i))return cErr('ได้ของขวัญแล้ว');if(c.pause)return cErr('พักเกมอยู่ รอสักครู่นะ');if(c.call.indexOf(p.i)<0)return cErr('ยังไม่ถึงตา รอพิธีกรเรียกชื่อก่อนนะ');
+  if(c.pk&&c.pk.i===p.i&&cB(db,c.pk.k)&&!cB(db,c.pk.k).by)return{ok:true,pk:c.pk};var F=cPool(db,p);if(!F.length)return cErr(db.B.some(function(b){return!b.by})?'เหลือแค่กล่องของตัวเอง ให้แอดมินเพิ่มกล่องหรือคืนกล่องของคนอื่นก่อน':'ไม่มีกล่องเหลือแล้ว');
+  c.pk={i:p.i,k:F[Math.floor(Math.random()*F.length)].k,s:c.seq++};cBump(db);return{ok:true,pk:c.pk}}
+/* เปิดกล่องที่สุ่มได้เท่านั้น ถ้ายังไม่สุ่ม ระบบสุ่มให้ก่อน */
+function cOpenPk(db,p){if(cGot(db,p.i))return cPick(db,p,0);var k=db.ctl.pk&&db.ctl.pk.i===p.i?db.ctl.pk.k:0,b=k&&cB(db,k);if(!b||b.by){var F=cPool(db,p);k=F.length?F[Math.floor(Math.random()*F.length)].k:(db.B.filter(function(x){return!x.by})[0]||{}).k}return k?cPick(db,p,k):cErr('ไม่มีกล่องเหลือแล้ว')}
 function cPick(db,p,k){var g=cGot(db,p.i);if(g)return{ok:true,box:cOpen(g)};var b=cB(db,k);if(!b)return cErr('ไม่พบกล่องหมายเลขนี้');if(b.by)return cErr('กล่องนี้เพิ่งมีคนเปิดไป เลือกกล่องอื่นได้เลย');
   var left=db.B.filter(function(x){return!x.by});
   if(b.o===p.i)return cErr(left.length>1?'กล่องนี้เป็นของขวัญที่คุณนำมาเอง เลือกกล่องอื่นนะ':'เหลือแค่กล่องของตัวเอง ให้แอดมินเพิ่มกล่องหรือคืนกล่องของคนอื่นก่อน');
@@ -97,8 +106,9 @@ function coreUser(db,a){var p,b,r;switch(a.a){
     if(String(a.tk||'').length<8)return cErr('ข้อมูลไม่ครบ');p.tk=a.tk;db.keep=1;r=cTell(db,p);r.ok=true;return r;
   case'claim':p=cDup(db,a.n,a.w);if(!p||p.i!==a.id)return cErr('ไม่พบข้อมูลเดิม ลองใหม่อีกครั้ง');if(String(a.tk||'').length<8)return cErr('ข้อมูลไม่ครบ');p.tk=a.tk;db.keep=1;r=cTell(db,p);r.ok=true;return r;
   case'away':p=cP(db,a.id);if(!p||p.tk!==a.tk)return cErr('ไม่พบข้อมูลของคุณ ลองลงทะเบียนใหม่');if(!!p.z!==!!a.on){p.z=a.on?1:0;cBump(db)}return{ok:true};
-  case'pick':p=cP(db,a.id);if(!p||p.tk!==a.tk)return cErr('ไม่พบข้อมูลของคุณ ลองลงทะเบียนใหม่');if(cGot(db,p.i))return cPick(db,p,a.k);
-    if(db.ctl.pause)return cErr('แอดมินพักเกมอยู่ รอสักครู่นะ');if(db.ctl.call.indexOf(p.i)<0)return cErr('ยังไม่ถึงตาคุณ รอพิธีกรเรียกชื่อก่อนนะ');return cPick(db,p,a.k)}
+  case'pick':p=cP(db,a.id);if(!p||p.tk!==a.tk)return cErr('ไม่พบข้อมูลของคุณ ลองลงทะเบียนใหม่');if(cGot(db,p.i))return cPick(db,p,0);
+    if(db.ctl.pause)return cErr('แอดมินพักเกมอยู่ รอสักครู่นะ');if(db.ctl.call.indexOf(p.i)<0)return cErr('ยังไม่ถึงตาคุณ รอพิธีกรเรียกชื่อก่อนนะ');return cOpenPk(db,p);
+  case'draw':p=cP(db,a.id);if(!p||p.tk!==a.tk)return cErr('ไม่พบข้อมูลของคุณ ลองลงทะเบียนใหม่');return cDraw(db,p)}
   return cErr('ไม่รู้จักคำสั่ง')}
 function cYt(s){s=String(s||'').trim();var m=/^[\w-]{11}$/.exec(s);if(m)return m[0];m=/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})(?![\w-])/.exec(s);return m?m[1]:''}
 function cWait(db){return db.P.filter(function(p){return!cGot(db,p.i)})}
@@ -108,7 +118,7 @@ function cNext(db){var c=db.ctl,w=cWait(db);c.call=[];if(!w.length||!db.B.some(f
   if(!p){var sk=c.skip||[],f=w.filter(function(x){return sk.indexOf(x.i)<0&&!x.z});if(!f.length){c.skip=[];f=w.filter(function(x){return!x.z});if(!f.length)f=w}p=f[Math.floor(Math.random()*f.length)]}c.call=[p.i]}
 function coreAdmin(db,a){var c=db.ctl,p,b,i,r;switch(a.a){
   case'login':return{ok:true};
-  case'list':return{ok:true,ver:6,P:db.P.map(function(p){var g=cGot(db,p.i);return{i:p.i,n:p.n,w:p.w,c:p.c,z:p.z?1:0,r:p.r||0,m:cMine(db,p.i),g:g?g.k:0}}),B:db.B.map(function(b){return{k:b.k,o:b.o,on:b.on,ow:b.ow,d:b.d,by:b.by}})};
+  case'list':return{ok:true,ver:7,P:db.P.map(function(p){var g=cGot(db,p.i);return{i:p.i,n:p.n,w:p.w,c:p.c,z:p.z?1:0,r:p.r||0,m:cMine(db,p.i),g:g?g.k:0}}),B:db.B.map(function(b){return{k:b.k,o:b.o,on:b.on,ow:b.ow,d:b.d,by:b.by}})};
   case'reg':c.reg=!!a.on;break;
   case'title':c.title=cClean(a.x,40)||c.title;break;
   case'pause':c.pause=!!a.on;break;
@@ -118,8 +128,8 @@ function coreAdmin(db,a){var c=db.ctl,p,b,i,r;switch(a.a){
   case'auto':c.auto=!!a.on;break;
   case'callid':p=cP(db,a.id);if(!p)return cErr('ไม่พบรายชื่อ');if(cGot(db,p.i))return cErr('คนนี้ได้ของขวัญแล้ว');if(c.call.length&&c.call[0]!==p.i)return cErr('รอคนที่ถูกเรียกจับกล่องก่อน หรือกดข้าม');c.call=[p.i];break;
   case'uncall':if(c.call.length){c.skip=(c.skip||[]).concat(c.call);c.next='';c.call=[]}break;
-  case'pickfor':p=cP(db,a.id);if(!p)return cErr('ไม่พบรายชื่อ');if(a.k)return cPick(db,p,a.k);
-    var L=db.B.filter(function(b){return!b.by});while(L.length){b=L.splice(Math.floor(Math.random()*L.length),1)[0];r=cPick(db,p,b.k);if(r.ok)return r}return r||cErr('ไม่มีกล่องเหลือแล้ว');
+  case'pickfor':p=cP(db,a.id);if(!p)return cErr('ไม่พบรายชื่อ');return cOpenPk(db,p);
+  case'drawfor':p=cP(db,a.id);if(!p)return cErr('ไม่พบรายชื่อ');return cDraw(db,p);
   case'undo':b=cB(db,a.k);if(!b||!b.by)return cErr('กล่องนี้ยังไม่ได้เปิด');b.by='';b.t=0;break;
   case'addp':r=cAddP(db,a);if(!r.ok)return r;delete r.p;cBump(db);return r;
   case'delp':p=cP(db,a.id);if(!p)return cErr('ไม่พบรายชื่อ');if(db.B.some(function(b){return b.o===a.id&&b.by}))return cErr('ของขวัญของคนนี้มีคนเปิดไปแล้ว ลบไม่ได้');
